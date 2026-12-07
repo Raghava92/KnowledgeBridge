@@ -303,12 +303,12 @@ function Show-Tools {
   if (Test-Tool 'git') { Show-Row 'found' 'git' 'getting and updating the code' }
   else { Show-Row 'missing' 'git' 'getting and updating the code'; $todo.Add('Git: winget install --id Git.Git -e (Step 3)') }
   if (-not (Test-Tool 'wsl')) {
-    Show-Row 'missing' 'WSL 2' 'needed by Docker Desktop'
+    Show-Row 'missing' 'WSL 3+' 'needed by Docker Desktop'
     $todo.Add('WSL: wsl --install --no-distribution as administrator, then restart Windows (Prerequisites, Windows)')
   } elseif ((Invoke-Wsl @('--status')).Code -eq 0) {
-    Show-Row 'found' 'WSL 2' 'needed by Docker Desktop'
+    Show-Row 'found' 'WSL 3+' 'needed by Docker Desktop'
   } else {
-    Show-Row 'not ready' 'WSL 2' 'restart Windows, or run wsl --update as administrator'
+    Show-Row 'not ready' 'WSL 3+' 'restart Windows, or run wsl --update as administrator'
     $todo.Add('WSL: restart Windows, or run wsl --update as administrator (Prerequisites, Windows)')
   }
   if (Test-Tool 'docker') {

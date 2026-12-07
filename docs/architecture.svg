@@ -1,0 +1,135 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="640" viewBox="0 0 1200 640" role="img" aria-labelledby="t d" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif">
+  <title id="t">KnowledgeBridge architecture</title>
+  <desc id="d">Browsers and SDKs reach Caddy over HTTPS. Caddy forwards to the Spring Boot backend, which runs the answer pipeline and uses PostgreSQL, GBrain and local transcription on the same server, and an AI model and company tools outside it.</desc>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 L10 5 L0 10 z" fill="#2f6f5e"/>
+    </marker>
+    <marker id="s" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 L10 5 L0 10 z" fill="#7aa999"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="1199" height="639" rx="20" fill="#f6f9f8" stroke="#d5e2dd"/>
+  <text x="40" y="54" font-size="24" font-weight="700" fill="#1d2b27">KnowledgeBridge architecture</text>
+  <text x="40" y="80" font-size="14" fill="#5b6b66">One command deploys every component on your own server. Only the AI model and the tools you connect are outside it.</text>
+
+  <!-- Clients -->
+  <text x="40" y="134" font-size="11" font-weight="700" letter-spacing="1.2" fill="#5b6b66">CLIENTS</text>
+  <rect x="40" y="150" width="190" height="90" rx="12" fill="#ffffff" stroke="#c9d8d2"/>
+  <text x="60" y="184" font-size="15" font-weight="700" fill="#1d2b27">Browser</text>
+  <text x="60" y="206" font-size="12.5" fill="#5b6b66">Web app (React 19)</text>
+  <text x="60" y="224" font-size="12.5" fill="#5b6b66">Desktop and mobile</text>
+  <rect x="40" y="270" width="190" height="90" rx="12" fill="#ffffff" stroke="#c9d8d2"/>
+  <text x="60" y="304" font-size="15" font-weight="700" fill="#1d2b27">SDKs and assistants</text>
+  <text x="60" y="326" font-size="12.5" fill="#5b6b66">TypeScript, Python,</text>
+  <text x="60" y="344" font-size="12.5" fill="#5b6b66">Java, Rust · MCP</text>
+
+  <rect x="40" y="400" width="190" height="180" rx="12" fill="#2f6f5e"/>
+  <text x="60" y="432" font-size="11" font-weight="700" letter-spacing="1.2" fill="#cfe6dd">EVERY ANSWER</text>
+  <g font-size="13" fill="#ffffff">
+    <text x="60" y="462">✓  Cites its sources</text>
+    <text x="60" y="490">✓  Quotes verified</text>
+    <text x="60" y="518">✓  Only permitted text</text>
+    <text x="60" y="546">✓  Declines when unknown</text>
+  </g>
+
+  <!-- Your server -->
+  <rect x="262" y="104" width="700" height="500" rx="16" fill="none" stroke="#2f6f5e" stroke-width="1.5" stroke-dasharray="7 6"/>
+  <text x="282" y="130" font-size="11" font-weight="700" letter-spacing="1.2" fill="#2f6f5e">YOUR SERVER · DOCKER COMPOSE</text>
+
+  <rect x="290" y="150" width="140" height="210" rx="12" fill="#ffffff" stroke="#c9d8d2"/>
+  <text x="360" y="232" text-anchor="middle" font-size="15" font-weight="700" fill="#1d2b27">Caddy</text>
+  <text x="360" y="254" text-anchor="middle" font-size="12.5" fill="#5b6b66">HTTPS gateway</text>
+  <text x="360" y="272" text-anchor="middle" font-size="12.5" fill="#5b6b66">Serves the web app</text>
+
+  <rect x="455" y="150" width="480" height="250" rx="14" fill="#eef5f2" stroke="#2f6f5e" stroke-width="1.5"/>
+  <text x="475" y="180" font-size="16" font-weight="700" fill="#1d2b27">Spring Boot backend</text>
+  <text x="475" y="200" font-size="12.5" fill="#5b6b66">Java 21 · REST API · MCP server · answer pipeline</text>
+
+  <g font-size="12.5">
+    <rect x="470" y="218" width="145" height="58" rx="10" fill="#ffffff" stroke="#9cc3b6"/>
+    <circle cx="490" cy="247" r="11" fill="#2f6f5e"/><text x="490" y="251.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">1</text>
+    <text x="508" y="243" font-weight="700" fill="#1d2b27">Hybrid search</text><text x="508" y="261" font-size="11.5" fill="#5b6b66">per access group</text>
+
+    <rect x="627" y="218" width="145" height="58" rx="10" fill="#ffffff" stroke="#9cc3b6"/>
+    <circle cx="647" cy="247" r="11" fill="#2f6f5e"/><text x="647" y="251.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">2</text>
+    <text x="665" y="243" font-weight="700" fill="#1d2b27">Rank fusion</text><text x="665" y="261" font-size="11.5" fill="#5b6b66">keyword + vector</text>
+
+    <rect x="784" y="218" width="145" height="58" rx="10" fill="#ffffff" stroke="#9cc3b6"/>
+    <circle cx="804" cy="247" r="11" fill="#2f6f5e"/><text x="804" y="251.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">3</text>
+    <text x="822" y="243" font-weight="700" fill="#1d2b27">Permission</text><text x="822" y="261" font-size="11.5" fill="#5b6b66">re-check</text>
+
+    <rect x="470" y="292" width="145" height="58" rx="10" fill="#ffffff" stroke="#9cc3b6"/>
+    <circle cx="490" cy="321" r="11" fill="#2f6f5e"/><text x="490" y="325.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">4</text>
+    <text x="508" y="317" font-weight="700" fill="#1d2b27">Re-ranking</text><text x="508" y="335" font-size="11.5" fill="#5b6b66">best passages first</text>
+
+    <rect x="627" y="292" width="145" height="58" rx="10" fill="#ffffff" stroke="#9cc3b6"/>
+    <circle cx="647" cy="321" r="11" fill="#2f6f5e"/><text x="647" y="325.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">5</text>
+    <text x="665" y="317" font-weight="700" fill="#1d2b27">Grounded</text><text x="665" y="335" font-size="11.5" fill="#5b6b66">generation</text>
+
+    <rect x="784" y="292" width="145" height="58" rx="10" fill="#ffffff" stroke="#9cc3b6"/>
+    <circle cx="804" cy="321" r="11" fill="#2f6f5e"/><text x="804" y="325.5" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">6</text>
+    <text x="822" y="317" font-weight="700" fill="#1d2b27">Citation</text><text x="822" y="335" font-size="11.5" fill="#5b6b66">validation</text>
+  </g>
+  <g stroke="#7aa999" stroke-width="1.5" fill="none">
+    <line x1="615" y1="247" x2="625" y2="247" marker-end="url(#s)"/>
+    <line x1="772" y1="247" x2="782" y2="247" marker-end="url(#s)"/>
+    <path d="M856 276 V284 H542 V290" marker-end="url(#s)"/>
+    <line x1="615" y1="321" x2="625" y2="321" marker-end="url(#s)"/>
+    <line x1="772" y1="321" x2="782" y2="321" marker-end="url(#s)"/>
+  </g>
+  <text x="695" y="381" text-anchor="middle" font-size="12" fill="#3c4a46">Sign-in with 2FA, passkeys and SSO · Encrypted secrets · Signed audit trail</text>
+
+  <rect x="455" y="440" width="150" height="140" rx="12" fill="#ffffff" stroke="#c9d8d2"/>
+  <text x="472" y="472" font-size="15" font-weight="700" fill="#1d2b27">PostgreSQL 18</text>
+  <text x="472" y="496" font-size="12.5" fill="#5b6b66">Accounts, settings,</text>
+  <text x="472" y="514" font-size="12.5" fill="#5b6b66">knowledge catalog,</text>
+  <text x="472" y="532" font-size="12.5" fill="#5b6b66">audit trail</text>
+
+  <rect x="620" y="440" width="150" height="140" rx="12" fill="#ffffff" stroke="#c9d8d2"/>
+  <text x="637" y="472" font-size="15" font-weight="700" fill="#1d2b27">GBrain</text>
+  <text x="637" y="496" font-size="12.5" fill="#5b6b66">Search index,</text>
+  <text x="637" y="514" font-size="12.5" fill="#5b6b66">one per access group</text>
+
+  <rect x="785" y="440" width="150" height="140" rx="12" fill="#ffffff" stroke="#c9d8d2"/>
+  <text x="802" y="472" font-size="15" font-weight="700" fill="#1d2b27">Transcription</text>
+  <text x="802" y="496" font-size="12.5" fill="#5b6b66">faster-whisper for</text>
+  <text x="802" y="514" font-size="12.5" fill="#5b6b66">audio and video,</text>
+  <text x="802" y="532" font-size="12.5" fill="#5b6b66">Tesseract OCR</text>
+
+  <!-- External -->
+  <text x="985" y="134" font-size="11" font-weight="700" letter-spacing="1.2" fill="#8a6a1f">EXTERNAL, YOUR CHOICE</text>
+  <rect x="985" y="150" width="185" height="160" rx="12" fill="#ffffff" stroke="#d9c58f"/>
+  <text x="1003" y="182" font-size="15" font-weight="700" fill="#1d2b27">AI model</text>
+  <text x="1003" y="206" font-size="12.5" fill="#5b6b66">OpenAI-compatible</text>
+  <text x="1003" y="224" font-size="12.5" fill="#5b6b66">Anthropic · Gemini</text>
+  <text x="1003" y="242" font-size="12.5" fill="#5b6b66">OpenRouter</text>
+  <text x="1003" y="260" font-size="12.5" fill="#5b6b66">Hugging Face</text>
+  <text x="1003" y="278" font-size="12.5" fill="#5b6b66">Ollama, local models</text>
+
+  <rect x="985" y="335" width="185" height="245" rx="12" fill="#ffffff" stroke="#d9c58f"/>
+  <text x="1003" y="367" font-size="15" font-weight="700" fill="#1d2b27">Company tools</text>
+  <text x="1003" y="389" font-size="12.5" fill="#5b6b66">Plugins and connectors</text>
+  <g font-size="12.5" fill="#3c4a46">
+    <text x="1003" y="420">Confluence · Jira</text>
+    <text x="1003" y="442">GitHub · Google Drive</text>
+    <text x="1003" y="464">Microsoft 365 · Slack</text>
+    <text x="1003" y="486">Any REST API</text>
+    <text x="1003" y="508">MCP plugins</text>
+  </g>
+
+  <!-- Flow -->
+  <g stroke="#2f6f5e" stroke-width="2" fill="none">
+    <line x1="230" y1="195" x2="288" y2="195" marker-end="url(#a)"/>
+    <line x1="230" y1="315" x2="288" y2="315" marker-end="url(#a)"/>
+    <line x1="430" y1="255" x2="453" y2="255" marker-end="url(#a)"/>
+    <line x1="530" y1="400" x2="530" y2="438" marker-start="url(#a)" marker-end="url(#a)"/>
+    <line x1="695" y1="400" x2="695" y2="438" marker-start="url(#a)" marker-end="url(#a)"/>
+    <line x1="860" y1="400" x2="860" y2="438" marker-start="url(#a)" marker-end="url(#a)"/>
+    <line x1="935" y1="230" x2="983" y2="230" marker-start="url(#a)" marker-end="url(#a)"/>
+    <line x1="985" y1="372" x2="937" y2="372" marker-end="url(#a)"/>
+  </g>
+  <text x="246" y="186" text-anchor="middle" font-size="11" fill="#5b6b66">HTTPS</text>
+  <text x="246" y="306" text-anchor="middle" font-size="11" fill="#5b6b66">HTTPS</text>
+</svg>

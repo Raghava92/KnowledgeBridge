@@ -79,6 +79,9 @@ The Docker build downloads these programs into the images. None of them is store
   [optional-font-licenses.txt](frontend/public/fonts/optional-font-licenses.txt).
 - **Phosphor Icons and Fluent System Icons:** MIT. Use of Microsoft's Fluent icons does not imply Microsoft
   sponsorship.
+- **Brand logos on the home page:** from [Simple Icons](https://simpleicons.org) (CC0 1.0), copied into
+  `frontend/src/features/home/integrationLogos.ts` by `frontend/scripts/brand-logos.mjs`. The logos remain trademarks
+  of their owners (section 7); brands without a freely licensed logo are shown as a monogram.
 
 ## 6. Project content
 
@@ -91,7 +94,7 @@ The Docker build downloads these programs into the images. None of them is store
 
 ## 7. Trademarks
 
-Product and company names such as Confluence, Jira, Slack, Microsoft Teams, Google Drive, GitHub, Notion, OpenAI,
+Product and company names and logos such as Confluence, Jira, Slack, Microsoft Teams, Google Drive, GitHub, Notion, OpenAI,
 Anthropic, Docker and PostgreSQL are trademarks of their owners. They are used only to describe compatibility.
 KnowledgeBridge is not affiliated with or endorsed by any of them.
 

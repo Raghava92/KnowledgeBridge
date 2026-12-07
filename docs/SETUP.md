@@ -94,15 +94,15 @@ The start scripts install nothing on your computer. With Docker, everything else
 
 **Windows**
 
-1. Use Windows 10 22H2 (build 19045) or Windows 11 23H2 (build 22631) or newer, 64-bit, with virtualization enabled (see above). Docker lists the Pro, Enterprise and Education editions; Home runs Linux containers through WSL 2, which is all KnowledgeBridge uses.
+1. Use Windows 10 22H2 (build 19045) or Windows 11 23H2 (build 22631) or newer, 64-bit, with virtualization enabled (see above). Docker lists the Pro, Enterprise and Education editions; Home runs Linux containers through WSL, which is all KnowledgeBridge uses.
 
-2. Install WSL 2 (version 2.1.5 or newer), which Docker Desktop requires. **Run in:** PowerShell as administrator (right-click **Terminal**, then select **Run as administrator**).
+2. Install WSL 3 or newer, which Docker Desktop uses to run containers. **Run in:** PowerShell as administrator (right-click **Terminal**, then select **Run as administrator**).
 
 ```powershell
 wsl --install --no-distribution
 ```
 
-3. Restart Windows. If WSL was already installed, run `wsl --update` instead. Check the version with `wsl --version`.
+3. Restart Windows. If WSL was already installed, run `wsl --update` instead. Check the version with `wsl --version`: it should report WSL version 3.0 or newer.
 
 4. Install Git (Step 3) and Docker Desktop (Step 5). Docker Desktop installs for your account without administrator rights. Start it once and wait until it says **Engine running**.
 

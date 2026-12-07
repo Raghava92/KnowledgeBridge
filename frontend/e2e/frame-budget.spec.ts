@@ -70,6 +70,9 @@ async function sample(page: Page, action: () => Promise<unknown>): Promise<Sampl
 }
 
 test('large overlays and scrolling keep frame pacing in the blur theme', async ({ page }) => {
+  // Frame pacing is only meaningful on a hardware GPU. Hosted CI runners have none and render the blur in software, so
+  // there the count measures the runner, not the app. Run it on a developer machine: npx playwright test frame-budget.
+  test.skip(Boolean(process.env.CI), 'Needs a hardware GPU; CI runners render in software.');
   test.setTimeout(120_000);
   await signIn(page, 'microsoft-light', process.env.KB_BLUR !== 'false');
   console.log(

@@ -11,7 +11,7 @@ Browser --https 443--> Caddy (Windows service)  --/api--> Spring Boot jar (Windo
 Only ports 80 and 443 are opened in the firewall. The backend binds to 127.0.0.1, so nothing reaches it except Caddy.
 
 ## Requirements
-- Windows 11 with WSL 2 and a Linux distribution (`Ubuntu-26.04` in these examples) with PostgreSQL 18 and the `gbrain-kb` unit already working (as in development).
+- Windows 11 with WSL 3 or newer and a Linux distribution (`Ubuntu-26.04` in these examples) with PostgreSQL 18 and the `gbrain-kb` unit already working (as in development).
 - Java 21, Node 22, Maven (to build once; the server only needs Java).
 - [Caddy for Windows](https://caddyserver.com/download) (`caddy.exe`) and [WinSW](https://github.com/winsw/winsw/releases) (`WinSW-x64.exe`).
 - A host name for the site. Public name: Caddy gets a Let's Encrypt certificate by itself (ports 80 and 443 must reach this PC). Private name: uncomment `tls internal` in `Caddyfile`, then install Caddy's root certificate (`%AppData%\Caddy\pki\authorities\local\root.crt` for the service account's profile; check the path on your machine) on every client.

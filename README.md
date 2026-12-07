@@ -9,15 +9,20 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2f6f5e" alt="License: MIT"></a>
-  <img src="https://img.shields.io/badge/Java-21-2f6f5e" alt="Java 21">
-  <img src="https://img.shields.io/badge/Spring_Boot-4.2-2f6f5e" alt="Spring Boot 4.2">
-  <img src="https://img.shields.io/badge/React-19-2f6f5e" alt="React 19">
-  <img src="https://img.shields.io/badge/PostgreSQL-18-2f6f5e" alt="PostgreSQL 18">
-  <img src="https://img.shields.io/badge/deploy-Docker-2f6f5e" alt="Deploys with Docker">
+  Built on <a href="https://github.com/garrytan/gbrain">GBrain</a>, the open-source knowledge search engine.
 </p>
 
 <p align="center">
+  <a href="LICENSE"><img src="docs/badges/license.svg" alt="License: MIT"></a>
+  <img src="docs/badges/java.svg" alt="Java 21">
+  <img src="docs/badges/spring-boot.svg" alt="Spring Boot 4.2">
+  <img src="docs/badges/react.svg" alt="React 19">
+  <img src="docs/badges/postgresql.svg" alt="PostgreSQL 18">
+  <img src="docs/badges/docker.svg" alt="Deploys with Docker Compose">
+</p>
+
+<p align="center">
+  <a href="#quick-start">Quick start</a> ·
   <a href="docs/SETUP.md">Setup Guide</a> ·
   <a href="docs/USER_MANUAL.md">User Manual</a> ·
   <a href="docs/api/openapi.yaml">API</a> ·
@@ -31,8 +36,111 @@ their access groups allow. When the knowledge has no answer, KnowledgeBridge say
 expert.
 
 <p align="center">
-  <img src="docs/screenshots/guide/04-answer.png" width="900" alt="An answer with verified citations">
+  <img src="docs/screenshots/guide/04-answer.png" width="100%" alt="An answer with verified citations">
 </p>
+
+## Quick start
+
+There are two ways to install KnowledgeBridge. Both need the same prerequisites.
+
+### Prerequisites
+
+| Software | Needed on | Notes |
+| --- | --- | --- |
+| [Git](https://git-scm.com/downloads) | All | Downloads the source code. |
+| [Docker Desktop](https://docs.docker.com/desktop/) | Windows, macOS | Runs the four containers. Start it once and wait for **Engine running**. |
+| [Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin | Linux | Add your user to the `docker` group, then sign in again. |
+| [WSL 3 or newer](https://learn.microsoft.com/windows/wsl/install) | Windows | Run `wsl --install --no-distribution` as administrator and restart Windows. If WSL is already installed, run `wsl --update`. |
+| [OpenSSL](https://www.openssl.org/) | macOS, Linux | Creates the random secrets. Included with macOS and most Linux distributions. |
+
+Everything else (Java, Node.js, PostgreSQL, GBrain, Caddy, transcription and OCR) is downloaded and built inside the
+containers. Nothing else is installed on your computer.
+
+### Option 1: Express setup
+
+One command checks the prerequisites, creates the configuration with new random secrets, builds and starts all four
+containers, waits until they are healthy and opens the app.
+
+```sh
+git clone https://github.com/Raghava92/KnowledgeBridge.git
+cd KnowledgeBridge
+./start.sh        # macOS or Linux
+.\start.ps1       # Windows PowerShell
+```
+
+- The first start takes 10 to 20 minutes. Later starts take seconds.
+- If a prerequisite is missing, the script names it and gives the fix. `./start.sh --check` or `.\start.ps1 -Check`
+  lists what is installed without changing anything.
+- If Windows blocks the script, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+
+### Option 2: Manual setup
+
+The same result, one step at a time.
+
+**1. Install the prerequisites.** On Windows, open PowerShell as administrator, run the command below, then restart
+Windows. `wsl --version` should then report version 3.0 or newer.
+
+```powershell
+wsl --install --no-distribution
+```
+
+Then install Git and Docker from the table above.
+
+**2. Download the source code.**
+
+```sh
+git clone https://github.com/Raghava92/KnowledgeBridge.git
+cd KnowledgeBridge
+```
+
+**3. Create the configuration file** `deploy/docker/.env` from the template. Three settings start empty and each gets a
+new random value: the database password and the setup token (24 random bytes, hex) and the encryption key (32 random
+bytes, base64). The file stays on your computer and is ignored by Git.
+
+macOS or Linux:
+
+```sh
+while IFS= read -r line; do
+  case "$line" in
+    DB_PASSWORD=|KB_SETUP_TOKEN=) echo "$line$(openssl rand -hex 24)" ;;
+    KB_SECRET_KEY=) echo "$line$(openssl rand -base64 32)" ;;
+    *) echo "$line" ;;
+  esac
+done < deploy/docker/.env.example > deploy/docker/.env
+```
+
+Windows PowerShell:
+
+```powershell
+function New-Secret([int]$Bytes, [switch]$Hex) {
+  $b = [byte[]]::new($Bytes); [Security.Cryptography.RandomNumberGenerator]::Create().GetBytes($b)
+  if ($Hex) { -join ($b | ForEach-Object { $_.ToString('x2') }) } else { [Convert]::ToBase64String($b) }
+}
+$hexNames = 'DB_PASSWORD', 'KB_SETUP_TOKEN'
+Get-Content deploy\docker\.env.example | ForEach-Object {
+  $name = $_.TrimEnd('=')
+  if ($_ -notmatch '^[A-Z_]+=$') { $_ }
+  elseif ($hexNames -contains $name) { $_ + (New-Secret 24 -Hex) }
+  elseif ($name -eq 'KB_SECRET_KEY') { $_ + (New-Secret 32) }
+  else { $_ }
+} | Set-Content deploy\docker\.env
+```
+
+**4. Build and start the containers.**
+
+```sh
+docker compose -f deploy/docker/compose.yml --env-file deploy/docker/.env up -d --build --wait
+```
+
+**5. Open https://localhost.** Accept the local certificate, or trust it permanently as in
+[Setup Guide, Step 7](docs/SETUP.md#7-configure-the-local-certificate).
+
+### First sign-in
+
+Select **Create the first administrator** and enter `KB_SETUP_TOKEN` from `deploy/docker/.env`. Then add an AI model,
+upload knowledge and ask your first question, as described in Part 2 of the [Setup Guide](docs/SETUP.md).
+
+To try the interface without a server, run `npm ci` and `npm run dev` in `frontend`, then open http://localhost:5173.
 
 ## Why KnowledgeBridge
 
@@ -62,58 +170,73 @@ expert.
 | Searchable audio and video | No | No | No | **Yes** |
 | Self-hosted | No | Yes | Varies | **Yes** |
 
-## Screenshots
+## Product tour
+
+### Ask a question
+
+Type a question the way you would ask a colleague. Answers stream in with numbered citations, and suggested questions
+help new users start.
 
 <p align="center">
-  <img src="docs/screenshots/guide/03-chat.png" width="49%" alt="Chat">
-  <img src="docs/screenshots/guide/05-knowledge.png" width="49%" alt="Knowledge library">
-  <img src="docs/screenshots/guide/07-models.png" width="49%" alt="AI models">
-  <img src="docs/screenshots/guide/09-plugins.png" width="49%" alt="Plugins">
-  <img src="docs/screenshots/guide/12-analytics.png" width="49%" alt="Analytics">
-  <img src="docs/screenshots/guide/15-security.png" width="49%" alt="Security settings">
+  <img src="docs/screenshots/guide/03-chat.png" width="100%" alt="The chat page">
 </p>
 
-## Quick start
+### Manage knowledge
 
-Requirements: [Git](https://git-scm.com/downloads) and Docker
-([Docker Desktop](https://docs.docker.com/desktop/) on Windows and macOS, or
-[Docker Engine](https://docs.docker.com/engine/install/) on Linux). Windows also needs WSL 2.
+Upload documents, recordings and web pages, assign each item to access groups, and follow it from Pending to Completed.
+Only completed, unlocked items can appear in answers.
 
-```sh
-git clone https://github.com/Raghava92/KnowledgeBridge.git
-cd KnowledgeBridge
-./start.sh        # macOS or Linux
-.\start.ps1       # Windows PowerShell
-```
+<p align="center">
+  <img src="docs/screenshots/guide/05-knowledge.png" width="100%" alt="The Knowledge page">
+</p>
 
-The first start takes 10 to 20 minutes and opens **https://localhost**. Select **Create the first administrator** and
-enter `KB_SETUP_TOKEN` from `deploy/docker/.env`. If anything is missing, the script names it, gives the fix and points
-to the step in the [Setup Guide](docs/SETUP.md). `.\start.ps1 -Check` or `./start.sh --check` lists what is installed.
+### Choose AI models
 
-If Windows blocks the script, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
+Connect any supported provider or a local model, set the default for each group, and control cost and speed with
+spending limits.
 
-To try the interface without a server, run `npm ci` and `npm run dev` in `frontend`, then open http://localhost:5173.
+<p align="center">
+  <img src="docs/screenshots/guide/07-models.png" width="100%" alt="AI models">
+</p>
+
+### Connect company tools
+
+Bring in knowledge from Confluence, Jira, GitHub, Google Drive, Microsoft 365, Slack, REST APIs and MCP servers, with
+the same permissions as uploaded files.
+
+<p align="center">
+  <img src="docs/screenshots/guide/09-plugins.png" width="100%" alt="Plugins">
+</p>
+
+### Understand usage
+
+See questions, answers, response times, tokens and cost for any period, and find the topics where knowledge is missing.
+
+<p align="center">
+  <img src="docs/screenshots/guide/12-analytics.png" width="100%" alt="Analytics">
+</p>
+
+### Secure every account
+
+Require a second factor, allow passkeys and single sign-on, and review a signed audit trail of every administrative
+change.
+
+<p align="center">
+  <img src="docs/screenshots/guide/15-security.png" width="100%" alt="Security settings">
+</p>
 
 ## Architecture
 
-```mermaid
-flowchart LR
-  user([Browser]) --> caddy[Caddy: HTTPS and web app]
-  tools([SDKs and AI assistants]) --> caddy
-  caddy --> api[Spring Boot backend]
-  api --> db[(PostgreSQL)]
-  api --> gbrain[(GBrain: one index per access group)]
-  api --> media[(Local transcription)]
-  api --> llm{{AI model of your choice}}
-  plugins{{Company tools}} --> api
-```
+<p align="center">
+  <img src="docs/architecture.svg" width="100%" alt="KnowledgeBridge architecture: browsers and SDKs reach Caddy over HTTPS; the Spring Boot backend runs the six-step answer pipeline and uses PostgreSQL, GBrain and local transcription on your server, and an AI model and company tools outside it">
+</p>
 
 Each question passes through permission-scoped hybrid search, rank fusion, a permission re-check, re-ranking, grounded
 generation and citation validation. See [Architecture](docs/USER_MANUAL.md#22-architecture) and
 [Answer pipeline](docs/USER_MANUAL.md#24-answer-pipeline).
 
-**Built with** React 19, TypeScript, Vite, Java 21, Spring Boot 4.2, PostgreSQL 18, GBrain, faster-whisper, Tesseract,
-Docker Compose and Caddy.
+**Built with** React 19, TypeScript, Vite, Java 21, Spring Boot 4.2, PostgreSQL 18,
+[GBrain](https://github.com/garrytan/gbrain), faster-whisper, Tesseract, Docker Compose and Caddy.
 
 ## Documentation
 

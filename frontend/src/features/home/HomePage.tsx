@@ -8,6 +8,7 @@ import { useTheme } from '../../app/ThemeProvider';
 import { themeCatalog } from '../../domain/themes';
 import { useSession } from '../auth/SessionProvider';
 import { HomeIcon } from './HomeIcons';
+import { IntegrationLogoMark } from './IntegrationLogoMark';
 import type { HomeIconKind } from './HomeIcons';
 import { KnowledgeIllustration } from './KnowledgeIllustration';
 import { ProductWalkthrough } from './ProductWalkthrough';
@@ -287,9 +288,12 @@ export function HomePage() {
               <article key={group.title}>
                 <h3>{group.title}</h3>
                 <p>{group.text}</p>
-                <ul>
+                <ul className="home-logo-grid">
                   {group.items.map((item) => (
-                    <li key={item}>{item}</li>
+                    <li key={item}>
+                      <IntegrationLogoMark name={item.replace(/ \(MCP\)$/, '')} />
+                      <span>{item}</span>
+                    </li>
                   ))}
                 </ul>
               </article>
