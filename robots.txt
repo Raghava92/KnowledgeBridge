@@ -1,0 +1,5 @@
+# KnowledgeBridge is a private, signed-in workspace: its pages hold company knowledge, not public content.
+# Crawlers are asked to stay out of every page and API route; llms.txt explains how agents connect instead.
+User-agent: *
+Disallow: /
+Allow: /llms.txt

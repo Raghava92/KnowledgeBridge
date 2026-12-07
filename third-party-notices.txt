@@ -1,0 +1,30 @@
+KnowledgeBridge third party asset notices
+Reviewed 2026-10-07
+
+Inter, Source Serif 4 and JetBrains Mono are unmodified self-hosted SIL Open Font License 1.1 assets. Full license files and SHA-256/source manifest are in /fonts/.
+Optional appearance fonts distributed through Fontsource use the SIL Open Font License 1.1. Package versions and complete copyright and license notices are in /fonts/optional-font-licenses.txt.
+Fluent System Icons are MIT licensed; full Microsoft copyright and license notice is in /licenses/fluent-system-icons-MIT.txt. No Microsoft sponsorship is implied.
+The small pixel scenes and current home copy were written for this project. The Approved Models tile is a generic processor chip with an AI label. No external mascot or attributed quotation is intentionally reproduced. Similarity and trademark clearance are not guaranteed by this notice.
+
+Direct runtime dependency notices (not a full transitive or deployed bundle audit):
+@fluentui/react-icons 2.0.343 | MIT | /licenses/fluent-system-icons-MIT.txt
+@hookform/resolvers 3.10.0 | MIT | /licenses/hookform-resolvers-LICENSE
+@tanstack/react-query 5.103.1 | MIT | /licenses/tanstack-react-query-LICENSE
+axios 1.20.0 | MIT | /licenses/axios-LICENSE
+docx 9.7.1 | MIT | /licenses/docx-LICENSE
+mammoth 1.12.3 | BSD-2-Clause | /licenses/mammoth-LICENSE
+pdfjs-dist 5.4.149 | Apache-2.0 | /licenses/pdfjs-dist-LICENSE
+react 19.3.0 | MIT | /licenses/react-LICENSE
+react-dom 19.3.0 | MIT | /licenses/react-dom-LICENSE
+react-hook-form 7.88.0 | MIT | /licenses/react-hook-form-LICENSE
+react-router-dom 7.18.4 | MIT | /licenses/react-router-dom-LICENSE.md
+zod 3.25.76 | MIT | /licenses/zod-LICENSE
+
+Pre-release gate: complete the production bundle and transitive dependency audit, preserve required NOTICE/license texts and review vendor/provider/model/data terms. Package metadata alone does not establish all rights.
+No font request is sent to Google Fonts or a third-party font host by the app font stylesheet. Hosting, AI providers, connectors and infrastructure still process network data under their own approved arrangements.
+
+PDF viewer bundled standard-font notices: /licenses/pdfjs-LICENSE_FOXIT and /licenses/pdfjs-LICENSE_LIBERATION. These viewer assets are distinct from the application text fonts.
+
+Expanded runtime lockfile inventory and versioned available notices: /licenses/runtime-license-manifest.json. Entries marked for review are release gates, not a finding of infringement. Bundle membership and remaining provenance still require verification.
+
+Phosphor Icons for React - MIT. See /licenses/phosphor-react.txt.
