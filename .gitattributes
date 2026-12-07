@@ -1,0 +1,43 @@
+# Line endings. Files that run inside Linux containers or on macOS and Linux must keep LF even when the repository is
+# cloned on Windows with core.autocrlf=true; a CRLF shell script fails with "bad interpreter" or "$'\r': command not found".
+* text=auto
+*.sh text eol=lf
+*.bash text eol=lf
+*Dockerfile text eol=lf
+*.Dockerfile text eol=lf
+Caddyfile text eol=lf
+*.ts text eol=lf
+*.tsx text eol=lf
+*.mjs text eol=lf
+*.cjs text eol=lf
+*.js text eol=lf
+*.yml text eol=lf
+*.yaml text eol=lf
+*.env.example text eol=lf
+*.properties.example text eol=lf
+*.sql text eol=lf
+*.py text eol=lf
+# PowerShell and Windows command files keep CRLF.
+*.ps1 text eol=crlf
+*.cmd text eol=crlf
+*.bat text eol=crlf
+# Binary files are never converted.
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.docx binary
+*.pptx binary
+*.xlsx binary
+*.mp4 binary
+*.mp3 binary
+*.wav binary
+*.zip binary
+*.7z binary
+*.onnx binary
+*.woff binary
+*.woff2 binary
+*.ttf binary

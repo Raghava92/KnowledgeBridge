@@ -1,0 +1,133 @@
+openapi: 3.1.0
+info:
+  title: KnowledgeBridge API
+  version: 1.0.0
+  description: >
+    Search, read and ask the company knowledge base as the owner of a personal access token. Every call sees only what that
+    person can read in the app. Turn the API on with KB_PUBLIC_API_ENABLED=true; create a token in Plugins › Developers. At most
+    60 calls a minute per person. The same token works with the MCP server at /mcp (KB_MCP_SERVER_ENABLED=true).
+servers:
+  - url: http://localhost:5173
+security:
+  - token: []
+components:
+  securitySchemes:
+    token:
+      type: http
+      scheme: bearer
+      description: A personal access token (kbp_...).
+  schemas:
+    Error:
+      type: object
+      properties:
+        error: { type: string, examples: [unauthorized, not-found, rate-limited, invalid-query] }
+    SearchHit:
+      type: object
+      required: [id, title, passages]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        passages: { type: array, items: { type: string } }
+    Citation:
+      type: object
+      required: [itemId, title, quote]
+      properties:
+        itemId: { type: string, format: uuid }
+        title: { type: string }
+        quote: { type: string, description: Exact text copied from the item }
+        locator: { type: [string, 'null'], description: Page, section or timestamp }
+    Answer:
+      type: object
+      required: [kind, answer, citations]
+      properties:
+        kind: { type: string, enum: [answer, gap, reply], description: "answer: cited; gap: the knowledge base does not answer it; reply: conversation" }
+        answer: { type: string, description: Markdown }
+        citations: { type: array, items: { $ref: '#/components/schemas/Citation' } }
+    Item:
+      type: object
+      required: [id, title, markdown, truncated]
+      properties:
+        id: { type: string, format: uuid }
+        title: { type: string }
+        markdown: { type: string }
+        truncated: { type: boolean }
+    Me:
+      type: object
+      required: [id, name, email, role]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        email: { type: string }
+        role: { type: string, enum: [admin, user] }
+    Folder:
+      type: object
+      required: [id, name, items]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        parentId: { type: [string, 'null'], format: uuid }
+        items: { type: integer }
+  responses:
+    Unauthorized: { description: Missing or invalid token, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+    RateLimited:
+      description: Too many calls; wait the Retry-After seconds
+      headers: { Retry-After: { schema: { type: integer } } }
+      content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } }
+paths:
+  /api/v1/ask:
+    post:
+      summary: Ask a question and get a cited answer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [question], properties: { question: { type: string, maxLength: 4000 } } }
+      responses:
+        '200': { description: The answer, content: { application/json: { schema: { $ref: '#/components/schemas/Answer' } } } }
+        '400': { description: Invalid question, content: { application/json: { schema: { $ref: '#/components/schemas/Error' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/search:
+    get:
+      summary: Find passages that answer a query
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, maxLength: 2000 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 10, default: 5 } }
+      responses:
+        '200':
+          description: Best matches first
+          content: { application/json: { schema: { type: object, properties: { results: { type: array, items: { $ref: '#/components/schemas/SearchHit' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/items/{id}:
+    get:
+      summary: Read one item as Markdown
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { description: The item, content: { application/json: { schema: { $ref: '#/components/schemas/Item' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { description: No such item, or the caller cannot read it }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/folders:
+    get:
+      summary: Folders holding knowledge the caller can read
+      responses:
+        '200':
+          description: Folders with item counts
+          content: { application/json: { schema: { type: object, properties: { folders: { type: array, items: { $ref: '#/components/schemas/Folder' } } } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/me:
+    get:
+      summary: The owner of the token, to check a token before using it
+      responses:
+        '200': { description: The token's owner, content: { application/json: { schema: { $ref: '#/components/schemas/Me' } } } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/openapi.yaml:
+    get:
+      summary: This contract
+      security: []
+      responses:
+        '200': { description: The OpenAPI document, content: { application/yaml: {} } }

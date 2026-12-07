@@ -1,0 +1,14 @@
+# KnowledgeBridge
+
+> A self-hosted knowledge base for a company. People and AI agents ask questions in plain words and get
+> answers that cite the exact documents, video moments and plugin records they came from.
+
+Everything inside the app sits behind a sign-in, so there is nothing public to crawl here. To work with a
+KnowledgeBridge installation as an agent, use one of its supported interfaces with a key its admin gave you:
+
+- REST API: `/api/v1` with a bearer API key (ask, search, items, folders, me).
+- MCP server: `/mcp` (streamable HTTP), the same key, tools for asking, searching and reading items.
+- TypeScript SDK: `@knowledgebridge/sdk`. Python SDK: `knowledgebridge`.
+
+Answers are grounded: each one lists its sources, and the server says so plainly when the sources do not
+hold the answer.

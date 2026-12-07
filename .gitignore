@@ -1,0 +1,62 @@
+# Private working folders and per-person tool settings that never belong in the repository
+ignore/
+.claude/
+.vscode/
+.idea/
+
+# Files served from public/project: only the two guide PDFs the home page's Documentation box opens belong in Git.
+frontend/public/project/*
+!frontend/public/project/KnowledgeBridge-Setup-Guide.pdf
+!frontend/public/project/KnowledgeBridge-User-Manual.pdf
+
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.tsbuildinfo
+backend/target/
+sdk/java/target/
+sdk/rust/target/
+__pycache__/
+*.egg-info/
+.venv/
+.tools/
+.npm-cache/
+
+# Local secrets and environment files (examples stay published)
+.env
+.env.*
+!.env.example
+!.env.spring.example
+backend/config/local.properties
+backend/.secrets/
+# Database backups and certificates made by the Setup Guide (Steps 7 and 24), and key files
+*.dump
+caddy-root.crt
+*.pem
+*.key
+*.p12
+*.pfx
+*.token
+
+# Data the app stores at run time (uploads, recordings, demo and workspace state)
+backend/data/
+backend/.data/
+backend/.runtime/
+backend/.demo-config/
+backend/.demo-data/
+backend/.workspace-config/
+.runtime/
+.agent-state/
+
+# Logs, crash reports and operating-system files
+*.log
+.sentry-native/
+.DS_Store
+Thumbs.db
+
+# Notebooks and their checkpoints (scratch work, may hold outputs)
+*.ipynb
+.ipynb_checkpoints/

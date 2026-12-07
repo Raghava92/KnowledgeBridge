@@ -1,0 +1,372 @@
+.login-panel {
+  width: min(100%, 32rem);
+}
+.login-panel h1 {
+  font-size: clamp(1.55rem, 4vw, 2rem);
+  line-height: 1.2;
+}
+.login-security-note {
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+.security-settings {
+  max-width: 52rem;
+  display: grid;
+  gap: 1.25rem;
+}
+.security-card {
+  border: 0;
+  border-radius: 12px;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  background: var(--surface);
+}
+.security-card h3 {
+  margin-top: 0;
+}
+.security-card p {
+  line-height: 1.6;
+}
+
+.security-form {
+  display: grid;
+  gap: 0.8rem;
+  margin-top: 1rem;
+}
+.security-form .select-control {
+  max-width: 22rem;
+}
+.security-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+}
+.security-qr {
+  display: block;
+  width: 192px;
+  height: 192px;
+  object-fit: contain;
+  padding: 12px;
+  margin: 1rem auto;
+  background: white;
+  border-radius: 8px;
+}
+.security-setup-key {
+  overflow-wrap: anywhere;
+}
+.security-dialog {
+  max-width: min(32rem, calc(100vw - 2rem));
+}
+.security-dialog form {
+  display: grid;
+  gap: 1rem;
+}
+
+.security-notice {
+  border-inline-start: 3px solid var(--muted);
+  padding-inline-start: 1rem;
+}
+@media (max-width: 480px) {
+  .security-actions > button {
+    flex: 1;
+  }
+}
+
+.backup-code-grid {
+  list-style: none;
+  margin: 1rem 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(9.5rem, 1fr));
+  gap: 0.5rem;
+}
+.backup-code-grid li {
+  padding: 0.5rem 0.75rem;
+  border-radius: 10px;
+  background: var(--solid);
+  border: 1px solid var(--line);
+  font-variant-ligatures: none;
+}
+.backup-code-grid code {
+  font-size: 1rem;
+  letter-spacing: 0.06em;
+}
+.backup-codes h4 {
+  margin: 1rem 0 0.25rem;
+}
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .backup-codes,
+  .backup-codes * {
+    visibility: visible;
+  }
+  .backup-codes {
+    position: absolute;
+    inset: 0;
+    border: 0;
+  }
+  .backup-codes .security-actions {
+    display: none;
+  }
+}
+.login-help {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.75rem;
+}
+
+.login-submit {
+  display: flex;
+  justify-content: flex-end;
+}
+.security-alternatives {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.25rem 0.5rem;
+}
+.masked-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 1px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  white-space: nowrap;
+  vertical-align: baseline;
+}
+.mask-dot {
+  display: inline-block;
+  width: 0.38em;
+  height: 0.38em;
+  margin-inline: 0.06em;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+  align-self: center;
+}
+
+/* ---- security page: tabs, compact rows, status chips ---- */
+.security-settings {
+  max-width: 46rem;
+  gap: 1rem;
+}
+.sec-heading h2 {
+  margin: 0;
+}
+.sec-heading p {
+  margin: 0.25rem 0 0;
+}
+.security-card {
+  padding: clamp(0.9rem, 2.5vw, 1.25rem);
+}
+.security-card h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1rem;
+}
+.sec-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.sec-card-head h3 {
+  margin: 0;
+}
+.sec-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  padding-block: 0.7rem;
+}
+.sec-row + .sec-row,
+.sec-inline + .sec-row {
+  border-top: 1px solid var(--line);
+}
+.sec-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.sec-text {
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+.sec-text strong {
+  font-weight: var(--weight-label, 600);
+  overflow-wrap: break-word;
+}
+.sec-text small {
+  color: var(--muted);
+  line-height: 1.4;
+  overflow-wrap: break-word;
+}
+.sec-control {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.sec-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--surface);
+  color: var(--muted);
+}
+.sec-chip[data-tone='ok'] {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+.sec-chip[data-tone='todo'] {
+  background: var(--warning-soft);
+  color: var(--text);
+}
+.sec-progress {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--surface);
+  overflow: hidden;
+  margin: 0.6rem 0 0.25rem;
+}
+.sec-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+  transition: width var(--duration-fast, 150ms) var(--ease-effects, ease);
+}
+.sec-inline {
+  margin: 0 0 0.5rem 52px;
+  padding: 0.75rem;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.sec-inline .security-form {
+  margin-top: 0;
+}
+.sec-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--line);
+  border-inline-start-width: 3px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.sec-banner p {
+  margin: 0.2rem 0 0;
+  color: var(--muted);
+}
+.sec-footnote {
+  margin: 0.5rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.sec-status {
+  margin: 0;
+  color: var(--success-text);
+}
+.sec-savebar {
+  position: sticky;
+  bottom: 12px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--solid);
+  box-shadow: var(--shadow-overlay);
+}
+.sec-savebar > span {
+  margin-inline-end: auto;
+  color: var(--muted);
+}
+/* Inside the card whose switches changed, the bar is the card's footer: it never floats over other rows. */
+.security-card .sec-savebar {
+  position: static;
+  margin-block-start: 0.5rem;
+  padding: 0.75rem 0 0;
+  border: 0;
+  border-block-start: 1px solid var(--line);
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.sec-details {
+  margin-top: 0.5rem;
+}
+.sec-details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.backup-codes {
+  margin-top: 0.75rem;
+  padding: 1rem;
+  border-radius: 12px;
+  background: var(--surface);
+}
+.backup-codes h4 {
+  margin-top: 0;
+}
+.phone-form {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (max-width: 560px) {
+  .sec-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .sec-control {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  .sec-inline {
+    margin-left: 0;
+  }
+}
+
+/* ---- Settings redesign: full width, tighter ---- */
+.security-settings {
+  max-width: none;
+  width: 100%;
+  gap: 0.6rem;
+}
+.security-card {
+  padding: 0.6rem 0.9rem;
+}
+.sec-row {
+  padding-block: 0.5rem;
+}
+.sec-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+}
+.sec-heading {
+  display: none;
+}
+.security-dialog p:empty {
+  display: none;
+}

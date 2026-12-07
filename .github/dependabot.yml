@@ -1,0 +1,37 @@
+version: 2
+# Weekly update pull requests for the backend, the frontend, the SDK, the transcription worker, the container base
+# images and the CI actions (pinned by commit SHA). Security updates are raised as soon as
+# an advisory is published, independent of this schedule, once Dependabot alerts are enabled for the repository.
+updates:
+  - package-ecosystem: maven
+    directory: /backend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      spring:
+        patterns: ['org.springframework*']
+  - package-ecosystem: npm
+    directory: /frontend
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    groups:
+      dev-tools:
+        dependency-type: development
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+  - package-ecosystem: npm
+    directory: /sdk/typescript
+    schedule:
+      interval: weekly
+  - package-ecosystem: pip
+    directory: /tools/media
+    schedule:
+      interval: weekly
+  - package-ecosystem: docker
+    directory: /deploy/docker
+    schedule:
+      interval: weekly

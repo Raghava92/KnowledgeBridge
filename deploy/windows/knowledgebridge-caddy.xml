@@ -1,0 +1,17 @@
+<!-- WinSW service definition for the Caddy https proxy. Copy WinSW-x64.exe next to this file, rename it to
+     knowledgebridge-caddy.exe, set the two values below, then run:  knowledgebridge-caddy.exe install -->
+<service>
+  <id>KnowledgeBridgeProxy</id>
+  <name>KnowledgeBridge https proxy (Caddy)</name>
+  <description>Terminates https, serves the web app and forwards /api to the backend.</description>
+  <executable>C:\KnowledgeBridge\caddy\caddy.exe</executable>
+  <arguments>run --config C:\KnowledgeBridge\caddy\Caddyfile --adapter caddyfile</arguments>
+  <workingdirectory>C:\KnowledgeBridge\caddy</workingdirectory>
+  <env name="KB_SITE_ADDRESS" value="kb.example.com"/>
+  <env name="KB_FRONTEND_DIR" value="C:/KnowledgeBridge/frontend-dist"/>
+  <depend>KnowledgeBridge</depend>
+  <startmode>Automatic</startmode>
+  <onfailure action="restart" delay="10 sec"/>
+  <onfailure action="restart" delay="30 sec"/>
+  <log mode="roll"></log>
+</service>

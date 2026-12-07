@@ -1,0 +1,479 @@
+/*
+ * Plugin and AI model tiles, their icons, and the dialogs that change them. Tiles get room to breathe: a wider minimum,
+ * even padding, a 36px main button and a 32px menu button that line up on one row.
+ */
+.item-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  overflow: hidden;
+  border-radius: 8px;
+  inline-size: 32px;
+  block-size: 32px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+.item-icon--small {
+  inline-size: 20px;
+  block-size: 20px;
+  border-radius: 5px;
+  font-size: 0.5625rem;
+}
+.item-icon--large {
+  inline-size: 48px;
+  block-size: 48px;
+  border-radius: 12px;
+  font-size: 1rem;
+}
+.item-icon--symbol {
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  color: var(--text);
+}
+.item-icon--small.item-icon--symbol svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+.item-icon--image {
+  background: var(--inset);
+}
+.item-icon--image img {
+  inline-size: 100%;
+  block-size: 100%;
+  object-fit: cover;
+}
+.item-icon--brand {
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.08);
+}
+
+.item-icon-button {
+  all: unset;
+  display: inline-flex;
+  border-radius: 9px;
+  cursor: pointer;
+}
+.item-icon-button:hover {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 10%, transparent);
+}
+.item-icon-button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.item-icon-button:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+/* Tiles: same proportions on the Plugins and AI models pages. */
+:root:root .plugins-page .integration-grid,
+:root:root .models-page .managed-models {
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+:root:root .plugin-card,
+:root:root .models-page .managed-models > li.mdl-row {
+  padding: 16px;
+  gap: 10px;
+  border-radius: 14px;
+}
+:root:root .plugin-card-head {
+  gap: 10px;
+}
+:root:root .plugin-card-head h2 {
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+:root:root .plugin-card-actions {
+  gap: 8px;
+  margin-block-start: auto;
+  padding-block-start: 4px;
+}
+:root:root .plugin-card-actions .button:not(.button-icon) {
+  min-block-size: 36px;
+  padding-inline: 14px;
+}
+:root:root :is(.plugin-card-actions, .managed-model-actions) .overflow-menu .button-icon,
+:root:root .managed-model-actions .button-icon {
+  inline-size: 32px;
+  block-size: 32px;
+  min-block-size: 32px;
+}
+:root:root .plugin-card {
+  display: flex;
+  flex-direction: column;
+}
+.mdl-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+}
+.mdl-title strong {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+/* Model rows in the chat box's AI model menu carry their icon. */
+:root:root .model-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Name and icon dialog. */
+.look-form {
+  display: grid;
+  gap: 16px;
+}
+.look-preview {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--inset);
+}
+.look-preview strong {
+  font-size: 1rem;
+}
+.look-icons {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.look-icons legend {
+  margin-block-end: 8px;
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+.look-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(40px, 1fr));
+  gap: 6px;
+}
+.look-choice {
+  display: grid;
+  place-items: center;
+  block-size: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.look-choice:hover {
+  background: var(--row-hover);
+}
+.look-choice[aria-checked='true'] {
+  background: var(--selection-fill);
+  box-shadow: inset 0 0 0 2px var(--text);
+}
+.look-choice:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+.look-choice--auto {
+  grid-column: span 2;
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.look-upload {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.look-upload:focus-within {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.look-hint {
+  margin: 0;
+  font-size: 0.75rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :is(.item-icon-button, .look-choice, .add-plugin-kind) {
+    transition: none;
+  }
+}
+
+/* A content-sized dock stays reachable while the knowledge list scrolls. */
+:root:root .selection-dock {
+  position: fixed;
+  inset: auto 0 max(clamp(28px, 6dvh, 56px), env(safe-area-inset-bottom));
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  inline-size: max-content;
+  max-inline-size: calc(100dvw - 24px);
+  box-sizing: border-box;
+  block-size: auto;
+  min-block-size: 0;
+  margin: 0 auto;
+  padding: 6px 8px;
+  border-radius: 14px;
+  border: 1px solid var(--edge, var(--line));
+  background: var(--popover);
+  box-shadow: 0 6px 20px -12px rgb(0 0 0 / 0.25);
+}
+:root:root .selection-dock .bulk-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  flex-wrap: wrap;
+}
+:root:root .selection-dock .bulk-actions > :is(.button, a) {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 5px;
+  inline-size: auto;
+  min-inline-size: 44px;
+  min-block-size: 44px;
+  padding: 4px 6px;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: center;
+}
+:root:root .selection-dock .bulk-actions > :is(.button, a) > svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+:root:root .selection-dock .button.destructive-action.button-ghost {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none !important;
+}
+:root:root .selection-dock .button.destructive-action.button-ghost:hover {
+  background: var(--danger-bg-hover);
+}
+.knowledge-selection-slot:empty {
+  display: none;
+}
+.knowledge-selection-slot {
+  flex: 0 0 0;
+  block-size: 0;
+}
+.knowledge-selection-slot + main {
+  min-block-size: 0;
+}
+:root:root .content-canvas:has(.selection-dock) > main {
+  padding-block-end: 150px;
+}
+@media (max-width: 480px) {
+  :root:root .selection-dock {
+    gap: 4px;
+    padding: 6px;
+  }
+  :root:root .selection-dock-count {
+    flex-basis: 100%;
+    text-align: center;
+  }
+  :root:root .selection-dock .bulk-actions {
+    gap: 0;
+  }
+  :root:root .selection-dock .bulk-actions > :is(.button, a) {
+    padding-inline: 6px;
+    max-inline-size: 88px;
+  }
+}
+.selection-dock-count {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.selection-dock-count strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.selection-dock-divider {
+  inline-size: 1px;
+  block-size: 20px;
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  margin-inline: 4px;
+}
+
+/* Icons inside menu rows keep their own size; the rows' text spans are the ones that stretch. */
+:root:root :is(.menu-row, .model-row, .ask-scope-chip, .rem-picks button) > .item-icon {
+  flex: 0 0 auto;
+  inline-size: 20px;
+  block-size: 20px;
+  min-inline-size: 0;
+  max-inline-size: 20px;
+  padding: 0;
+  margin: 0;
+}
+:root:root :is(.menu-row, .model-row) > .item-icon--brand {
+  display: inline-grid;
+  place-items: center;
+}
+:root:root .query-menu-panel .menu-row > span.item-icon.item-icon {
+  flex: 0 0 auto;
+  display: inline-grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  gap: 0;
+  font-weight: 700;
+}
+
+/* Plugin form: About, then Connections. Fields sit on a two-column grid that lines every label up at the top; hints stay
+   under their own field and never push the neighbour down. One column on narrow screens. */
+:root:root .plugin-dialog {
+  inline-size: min(640px, calc(100vw - 32px));
+  max-inline-size: none;
+}
+.plugin-form {
+  display: grid;
+  gap: 16px;
+}
+.plugin-form-body {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.plugin-form-section {
+  display: grid;
+  gap: 10px;
+}
+.plugin-form-section > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.plugin-form-section > header h3 {
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+.plugin-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px 14px;
+  align-items: start;
+}
+:root:root .plugin-field {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+  margin: 0;
+  min-inline-size: 0;
+}
+:root:root .plugin-field > label,
+:root:root .plugin-field > .field-label {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 20px;
+}
+.plugin-field--wide {
+  grid-column: 1 / -1;
+}
+:root:root .plugin-field-hint {
+  margin: 0;
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+:root:root .plugin-form-grid .setting-row {
+  margin: 0;
+  padding-block: 6px 0;
+  border-block-start: 1px solid var(--edge, var(--line));
+}
+.plugin-api-start {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.plugin-api-start .select-control {
+  flex: 1;
+}
+.plugin-openapi {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border-radius: 10px;
+  background: var(--inset);
+}
+.plugin-openapi .button {
+  justify-self: start;
+}
+
+.plugin-source-groups {
+  display: grid;
+  gap: 6px;
+}
+.plugin-source-groups ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 6px;
+}
+.plugin-source-groups li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 200px);
+  align-items: center;
+  gap: 10px;
+}
+.plugin-source-groups code {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.75rem;
+}
+@media (max-width: 560px) {
+  .plugin-form-grid,
+  .plugin-source-groups li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Workspace requests: the update button sits at the bottom right of its form. */
+.request-update {
+  display: grid;
+  gap: 12px;
+}
+.request-update > .button[type='submit'] {
+  justify-self: end;
+}
+/* "Select all folders" sits before the Folders heading. */
+.folder-grid-heading > .row-check {
+  margin-inline-end: 4px;
+}
+.folder-grid-heading > h2 {
+  margin-inline-end: auto;
+}
+
+/* Model tile: name with the on/off switch at its right; actions row holds Test, Edit, menu position, Duplicate, Remove. */
+:root:root .models-page .mdl-title .mdl-enable {
+  margin-inline-start: auto;
+  flex: none;
+}
+:root:root .models-page .managed-models > li.mdl-row {
+  grid-template-areas: 'main' 'actions';
+  grid-template-columns: minmax(0, 1fr);
+}
+
+/* Plugin form: which connection is in use, and the button that makes the shown one the one in use. */
+.plugin-add-back {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}

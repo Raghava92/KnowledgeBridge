@@ -1,0 +1,108 @@
+# KnowledgeBridge in four containers: PostgreSQL, GBrain (search index), the backend and the web front end (Caddy).
+#
+#   cp deploy/docker/.env.example deploy/docker/.env      # then fill in the values it asks for
+#   docker compose -f deploy/docker/compose.yml --env-file deploy/docker/.env up -d --build
+#
+# Open https://<KB_SITE_ADDRESS> (https://localhost by default). The first visit offers "Create the first administrator"
+# and asks for KB_SETUP_TOKEN. Only the web container publishes ports; the others are reachable inside this network only.
+
+name: knowledgebridge
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: kb
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      POSTGRES_DB: knowledgebridge
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U kb -d knowledgebridge"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  gbrain:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/gbrain.Dockerfile
+    image: ${KB_IMAGE_PREFIX:-knowledgebridge}-gbrain:${KB_VERSION:-local}
+    restart: unless-stopped
+    environment:
+      # GBrain embeds text for semantic search through this key; without it, search is keyword-only.
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+    volumes:
+      - gbrain-data:/data
+      - gbrain-tokens:/shared/gbrain
+
+  backend:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/backend.Dockerfile
+    image: ${KB_IMAGE_PREFIX:-knowledgebridge}-backend:${KB_VERSION:-local}
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+      gbrain:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SERVER_ADDRESS: 0.0.0.0          # Caddy reaches the app over the private compose network; 8080 is not published
+      DB_URL: jdbc:postgresql://db:5432/knowledgebridge
+      DB_USER: kb
+      DB_PASSWORD: ${DB_PASSWORD}
+      GBRAIN_URL: http://gbrain:3131/mcp
+      KB_GROUPS_RUNNER: http           # Add group: the GBrain container creates the source (gbrain-supervisor.ts)
+      KB_GROUPS_URL: http://gbrain:3132
+      KB_WHISPER_MODEL: ${KB_WHISPER_MODEL:-small}
+      KB_WHISPER_BEAM: ${KB_WHISPER_BEAM:-1}            # 1 = greedy, about twice as fast as 5 with the same words
+      KB_WHISPER_THREADS: ${KB_WHISPER_THREADS:-4}      # at most the CPU's physical cores
+      KB_SECRET_KEY: ${KB_SECRET_KEY:?Set KB_SECRET_KEY in .env (openssl rand -base64 32)}
+      KB_SETUP_TOKEN: ${KB_SETUP_TOKEN:-}
+      KB_SETUP_RECOVERY: ${KB_SETUP_RECOVERY:-true}     # demo: replace a lost administrator with the setup token; false for companies
+      KB_PUBLIC_URL: https://${KB_SITE_ADDRESS:-localhost}
+      KB_COOKIE_SECURE: "true"
+      KB_DISK_ENCRYPTION_DECLARED: ${KB_DISK_ENCRYPTION_DECLARED:-false}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      KB_CHAT_MODEL: ${KB_CHAT_MODEL:-}
+      KB_SMTP_HOST: ${KB_SMTP_HOST:-}
+      KB_SMTP_PORT: ${KB_SMTP_PORT:-587}
+      KB_SMTP_USER: ${KB_SMTP_USER:-}
+      KB_SMTP_PASSWORD: ${KB_SMTP_PASSWORD:-}
+      KB_SMTP_FROM: ${KB_SMTP_FROM:-}
+      KB_PUBLIC_API_ENABLED: ${KB_PUBLIC_API_ENABLED:-false}
+      KB_MCP_SERVER_ENABLED: ${KB_MCP_SERVER_ENABLED:-false}
+    volumes:
+      - media:/app/data/media
+      - models:/app/data/models
+      - gbrain-tokens:/shared/gbrain:ro
+
+  web:
+    build:
+      context: ../..
+      dockerfile: deploy/docker/web.Dockerfile
+    image: ${KB_IMAGE_PREFIX:-knowledgebridge}-web:${KB_VERSION:-local}
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      KB_SITE_ADDRESS: ${KB_SITE_ADDRESS:-localhost}
+    ports:
+      - "${KB_HTTP_PORT:-80}:80"
+      - "${KB_HTTPS_PORT:-443}:443"
+    volumes:
+      - caddy-data:/data
+      - caddy-config:/config
+
+volumes:
+  db-data:
+  gbrain-data:
+  gbrain-tokens:
+  media:
+  models:
+  caddy-data:
+  caddy-config:

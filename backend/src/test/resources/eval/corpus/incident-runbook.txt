@@ -1,0 +1,7 @@
+Database failover runbook
+
+When the database failover alarm fires, the on-call engineer first confirms the replica lag is under thirty seconds before promoting the standby. Do not promote a standby that is lagging.
+
+After promotion, update the connection alias in the service registry, then restart the payments workers one at a time. Finally, page the data platform team so they can rebuild the old primary as a new replica.
+
+Escalation: if the standby cannot be promoted within fifteen minutes, call the incident commander.

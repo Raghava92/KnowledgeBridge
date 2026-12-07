@@ -1,0 +1,535 @@
+/* Analytics: the period bar, filters, summary tiles, day calendar and compact tables. */
+.analytics-page {
+  --ax-1: #2563eb;
+  --ax-2: #0f9d75;
+  --ax-3: #e08a00;
+  --ax-4: #d6453a;
+  --ax-5: #7c5cd6;
+}
+:root[data-color-mode='dark'] .analytics-page {
+  --ax-1: #6ea8ff;
+  --ax-2: #4fd1a5;
+  --ax-3: #ffb347;
+  --ax-4: #ff7b6e;
+  --ax-5: #b49bff;
+}
+.ax {
+  display: grid;
+  gap: 14px;
+}
+
+.ax-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+.ax .ax-range button {
+  all: unset;
+  box-sizing: border-box;
+  min-width: 42px;
+  min-height: 32px;
+  padding: 4px 8px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  line-height: 20px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.ax .ax-range button:not(:disabled, [aria-pressed='true']):hover {
+  background: var(--hover-fill);
+  color: var(--text);
+}
+.ax .ax-range button[aria-pressed='true'] {
+  background: var(--range-selected-bg, #264b53);
+  color: var(--range-selected-ink, #f5fcfc);
+  font-weight: 700;
+}
+.ax .ax-range button:disabled {
+  cursor: default;
+}
+.ax .ax-range button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+:root[data-color-mode='dark'] .ax-range {
+  --range-selected-bg: #b3d5e4;
+  --range-selected-ink: #102d3a;
+}
+@media (forced-colors: active) {
+  .ax .ax-range button[aria-pressed='true'] {
+    outline: 1px solid Highlight;
+    outline-offset: -1px;
+  }
+  .ax .ax-range button:focus-visible {
+    outline-color: Highlight;
+  }
+}
+.ax-note,
+.ax-empty {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.ax-kicker {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-left: auto;
+}
+.pager .select-control {
+  width: 128px;
+}
+.pager-count {
+  min-width: 84px;
+  white-space: nowrap;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.activity-spacer {
+  flex: 1;
+}
+
+/* ---------- Dashboard layout ---------- */
+.axn-root {
+  display: grid;
+  gap: var(--space-4);
+}
+.axn-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+:root:root:root .axn-filters {
+  display: grid;
+  grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(140px, 180px));
+  gap: var(--space-2);
+  align-items: center;
+}
+:root:root:root .axn-clear {
+  border: 0;
+  background: none;
+  padding: 0 4px;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-small);
+  text-decoration: underline;
+  cursor: pointer;
+}
+:root:root:root .axn-clear:hover {
+  color: var(--text);
+}
+.axn {
+  display: grid;
+  gap: var(--space-4);
+}
+.axn-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: var(--space-3);
+}
+.axn-stats-tight {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.axn-stat {
+  display: grid;
+  gap: 2px;
+  align-content: start;
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--solid);
+}
+.axn-stats-tight .axn-stat {
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+.axn-stat strong {
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+.axn-label {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.axn-note,
+.axn-hint {
+  font-size: var(--text-small);
+  color: var(--muted);
+  margin: 0;
+}
+.axn-stat[data-tone='warn'] strong {
+  color: var(--warning);
+}
+.axn-stat[data-tone='todo'] strong {
+  font-size: 1.05rem;
+  color: var(--muted);
+}
+.axn-panel {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--solid);
+}
+.axn-panel > header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.axn-panel > header h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.axn-panel > header > span {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.axn-empty {
+  color: var(--muted);
+  padding: var(--space-4) 0;
+  margin: 0;
+}
+.axn-calendar {
+  display: grid;
+  grid-template-columns: auto minmax(180px, 240px);
+  gap: var(--space-3) var(--space-6, 32px);
+  align-items: start;
+}
+.axn-cal {
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+  min-inline-size: 0;
+}
+.axn-cal-head,
+.axn-cal-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 36px);
+  gap: 6px;
+}
+.axn-cal-head span {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-align: center;
+}
+.axn-day,
+.axn-day-pad {
+  inline-size: 36px;
+  block-size: 36px;
+}
+.axn-day {
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  background: var(--cal-0);
+  box-shadow: inset 0 0 0 1px var(--cal-edge);
+  cursor: default;
+}
+.axn-day[data-month] {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+.axn-day[data-level='1'] {
+  background: var(--cal-1);
+}
+.axn-day[data-level='2'] {
+  background: var(--cal-2);
+}
+.axn-day[data-level='3'] {
+  background: var(--cal-3);
+  color: var(--cal-ink-strong);
+}
+.axn-day[data-level='4'] {
+  background: var(--cal-4);
+  color: var(--cal-ink-strong);
+}
+.axn-day[data-level]:not([data-level='0']) {
+  box-shadow: none;
+}
+.axn-day[data-active],
+.axn-day:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--surface-solid, var(--solid)),
+    0 0 0 4px var(--text);
+}
+.axn-cal-legend {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.axn-cal-legend span:first-child {
+  margin-inline-end: 4px;
+}
+.axn-cal-legend span:last-child {
+  margin-inline-start: 4px;
+}
+.axn-swatch {
+  inline-size: 14px;
+  block-size: 14px;
+  border-radius: 4px;
+  background: var(--cal-0);
+  box-shadow: inset 0 0 0 1px var(--cal-edge);
+}
+.axn-swatch[data-level='1'] {
+  background: var(--cal-1);
+  box-shadow: none;
+}
+.axn-swatch[data-level='2'] {
+  background: var(--cal-2);
+  box-shadow: none;
+}
+.axn-swatch[data-level='3'] {
+  background: var(--cal-3);
+  box-shadow: none;
+}
+.axn-swatch[data-level='4'] {
+  background: var(--cal-4);
+  box-shadow: none;
+}
+.axn-root {
+  --cal-0: color-mix(in srgb, var(--text) 4%, transparent);
+  --cal-edge: color-mix(in srgb, var(--text) 14%, transparent);
+  --cal-1: #cfe0fa;
+  --cal-2: #94b8f0;
+  --cal-3: #3f78d6;
+  --cal-4: #1a4fa8;
+  --cal-ink-strong: #ffffff;
+}
+:root[data-color-mode='dark'] .axn-root {
+  --cal-0: color-mix(in srgb, var(--text) 6%, transparent);
+  --cal-edge: color-mix(in srgb, var(--text) 16%, transparent);
+  --cal-1: #213e66;
+  --cal-2: #2e5c9c;
+  --cal-3: #5b92e5;
+  --cal-4: #a9c9ff;
+  --cal-ink-strong: #0b1b33;
+}
+@media (forced-colors: active) {
+  .axn-day,
+  .axn-swatch {
+    forced-color-adjust: none;
+    border: 1px solid CanvasText;
+  }
+}
+.axn-cal-facts {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+}
+.axn-cal-facts div {
+  display: grid;
+  gap: 2px;
+}
+.axn-cal-facts dt {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.axn-cal-facts dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.axn-calendar > .axn-hint {
+  grid-column: 1 / -1;
+  min-block-size: 1.4em;
+}
+/* Compact data tables: hairline rows that stay visible in light modes, right-aligned figures. */
+:root:root:root .axn-table {
+  inline-size: 100%;
+  border-collapse: collapse;
+  font-size: var(--text-small);
+}
+:root:root:root .axn-table th,
+:root:root:root .axn-table td {
+  padding: 10px 12px;
+  text-align: start;
+  border-block-end: 1px solid var(--axn-rule);
+  vertical-align: middle;
+}
+:root:root:root .axn-table thead th {
+  font-weight: 600;
+  color: var(--muted);
+  font-size: 12px;
+  white-space: nowrap;
+  border-block-end-color: var(--axn-rule-strong);
+}
+:root:root:root .axn-table tbody th {
+  font-weight: 600;
+  color: var(--text);
+}
+:root:root:root .axn-table tbody tr:last-child > * {
+  border-block-end: 0;
+}
+:root:root:root .axn-table tbody tr:hover > * {
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+:root:root:root .axn-table .num {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+:root:root:root .axn-table .nowrap {
+  white-space: nowrap;
+}
+:root:root:root .axn-table .strong {
+  font-weight: 600;
+}
+
+:root:root:root .axn-root {
+  --axn-rule: color-mix(in srgb, var(--text) 10%, transparent);
+  --axn-rule-strong: color-mix(in srgb, var(--text) 18%, transparent);
+}
+:root:root:root .axn-panel,
+:root:root:root .axn-stat {
+  border-color: var(--axn-rule-strong);
+}
+/* Filters: one row of fields; a quiet line under it with the custom token size, the match count and Clear filters. */
+:root:root:root .axn-filters[data-columns='3'] {
+  grid-template-columns: minmax(220px, 1fr) repeat(2, minmax(150px, 200px));
+}
+:root:root:root .axn-filters[data-columns='4'] {
+  grid-template-columns: minmax(220px, 1fr) repeat(3, minmax(150px, 200px));
+}
+:root:root:root .axn-filters[data-columns='5'] {
+  grid-template-columns: minmax(200px, 1fr) repeat(4, minmax(140px, 180px));
+}
+.axn-filter-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: 36px;
+  font-size: var(--text-small);
+  color: var(--text);
+}
+.axn-filter-count {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+:root:root:root .axn-filter-line .axn-clear {
+  margin-inline-start: auto;
+  color: var(--text);
+}
+.axn-custom {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+}
+:root:root:root .axn-custom input {
+  inline-size: 110px;
+  min-block-size: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--axn-rule-strong);
+  border-radius: 10px;
+  background: var(--field-bg, var(--solid));
+  color: var(--text);
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+:root:root:root .axn-custom input:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+/* Compact tables: short names clip with an ellipsis; a details button closes every row. */
+.axn-name {
+  display: inline-block;
+  max-inline-size: 26ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.axn-flag {
+  margin-inline-start: 8px;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--danger, #c42b1c);
+  background: color-mix(in srgb, var(--danger, #c42b1c) 12%, transparent);
+}
+:root[data-color-mode='dark'] .axn-flag {
+  color: #ffb8be;
+  background: color-mix(in srgb, #ffb8be 14%, transparent);
+}
+:root:root:root .axn-table .axn-col-more {
+  inline-size: 44px;
+  padding-block: 4px;
+  padding-inline: 4px 8px;
+  text-align: end;
+}
+.axn-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-3) var(--space-5);
+  margin: 0;
+}
+.axn-details div {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+.axn-details dt {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+.axn-details dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.axn-details code {
+  font-size: 12px;
+  font-weight: 500;
+}
+@media (max-width: 520px) {
+  .axn-details {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 900px) {
+  :root:root:root .axn-filters[data-columns] {
+    grid-template-columns: 1fr 1fr;
+  }
+  :root:root:root .axn-filters > :first-child {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 720px) {
+  .axn-calendar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

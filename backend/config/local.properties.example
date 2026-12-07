@@ -1,0 +1,137 @@
+# KnowledgeBridge settings for local development.
+# Copy this file to backend/config/local.properties (git-ignored) and fill in the values you need. In production, set the
+# same names as environment variables of the service instead; the server refuses to start in the prod profile when a
+# secret is read from a file. Empty means "off" or "not configured" unless a comment says otherwise.
+
+# --- Database (PostgreSQL 16+) -----------------------------------------------------------------------------------------
+DB_URL=jdbc:postgresql://127.0.0.1:5432/knowledgebridge
+DB_TEST_URL=jdbc:postgresql://127.0.0.1:5432/knowledgebridge_test
+DB_USER=kb
+DB_PASSWORD=
+
+# --- Search index (GBrain over MCP) -------------------------------------------------------------------------------------
+GBRAIN_URL=http://127.0.0.1:3131/mcp
+# One token per write source: GBRAIN_TOKEN for the shared group kb-all, GBRAIN_TOKEN_KB_ENG for kb-eng.
+GBRAIN_TOKEN=
+GBRAIN_TOKEN_KB_ENG=
+# Absolute path (inside WSL or Linux) to backend/scripts/group-admin.sh; empty = creating and deleting groups is off.
+KB_GROUPS_SCRIPT=
+# How the script is run: wsl (Windows host, default) or bash (Linux host), and the WSL distribution name.
+KB_GROUPS_RUNNER=wsl
+KB_GROUPS_DISTRO=Ubuntu-26.04
+
+# --- Secrets at rest -----------------------------------------------------------------------------------------------------
+# 32 random bytes, base64. Generate one with: openssl rand -base64 32
+# Every stored credential (model keys, plugin tokens, SSO secrets, authenticator seeds) is encrypted with its own data key,
+# and that data key is wrapped with this key. Losing it means re-entering those credentials.
+KB_SECRET_KEY=
+# Key rotation: put the old key here (comma separated for several), set a new KB_SECRET_KEY, start once with
+# KB_REWRAP_SECRETS=true, then remove the old key once the log reports no older-format values. See docs/operations.md.
+KB_SECRET_KEY_PREVIOUS=
+KB_REWRAP_SECRETS=false
+# Instead of KB_SECRET_KEY: a command that prints the key (Windows DPAPI, Vault, AWS KMS, Azure Key Vault).
+# Run once at startup, no shell, 30 s at most; see deploy/keys/README.md. Leave KB_SECRET_KEY empty when this is set.
+KB_SECRET_KEY_COMMAND=
+# The disk check on Access > System reads BitLocker, LUKS or FileVault itself. Cloud disks encrypted by the provider are
+# invisible from inside the machine: describe them here (for example "AWS EBS encryption with KMS") to show "declared".
+KB_DISK_ENCRYPTION_DECLARED=
+
+# --- Trying it locally ----------------------------------------------------------------------------------------------------
+# Dev profile only: "Demo administrator" and "Demo user" buttons on the sign-in page (refused in production).
+KB_DEMO_LOGIN=true
+# Optional fixed passwords for the two development accounts admin@knowledgebridge.local and user@knowledgebridge.local.
+# Empty with demo sign-in on: random passwords nobody knows, and the demo buttons are the way in.
+KB_SEED_ADMIN_PASSWORD=
+KB_SEED_USER_PASSWORD=
+# The first administrator of a fresh installation is created on the sign-in page. In production this needs a setup token:
+# set any long random value here (and give it to the person creating the account); without it the form stays closed.
+KB_SETUP_TOKEN=
+
+# --- AI model used on first start (more are added on the AI models page) ------------------------------------------------
+OPENROUTER_API_KEY=
+KB_CHAT_MODEL=
+# Folder that holds local model files (GGUF files or safetensors folders); nothing outside it can be imported.
+KB_MODELS_DIR=
+# Command that runs Ollama on this machine. Use a full path if it is not on PATH.
+KB_OLLAMA_COMMAND=ollama
+# Hosts of model runtimes on other computers you trust, comma separated (exact names or addresses). Empty = none.
+KB_LOCAL_MODEL_HOSTS=
+
+# --- Address and cookies -------------------------------------------------------------------------------------------------
+# The address people use; plugin callbacks are built from it. Production must be https.
+KB_PUBLIC_URL=http://localhost:5173
+KB_COOKIE_SECURE=false
+
+# --- Sign-in codes by e-mail (any SMTP server) and by SMS (Twilio) ------------------------------------------------------
+KB_SMTP_HOST=
+KB_SMTP_PORT=587
+KB_SMTP_USER=
+KB_SMTP_PASSWORD=
+KB_SMTP_FROM=
+KB_TWILIO_ACCOUNT_SID=
+KB_TWILIO_AUTH_TOKEN=
+KB_TWILIO_FROM=
+# Development only (the dev profile turns it on): codes are written to the backend console as "[DEV DELIVERY ...]" instead
+# of being sent, so every code flow can be tried without SMTP or Twilio. The prod profile refuses to start with it on.
+KB_DEV_DELIVERY_LOG=true
+
+# --- Second factor and passkeys -----------------------------------------------------------------------------------------
+# Every sign-in is followed by an authenticator or SMS code; a person without one signs in only to set one up.
+# false is for a throw-away local trial only.
+KB_REQUIRE_SECOND_FACTOR=true
+# true (default) = second factors are asked at sign-in; false = switched off, stored enrolments are kept.
+KB_SECOND_FACTOR_ENABLED=true
+# true = nobody may switch the second factor off for any sign-in method.
+KB_LOCK_SECOND_FACTOR=false
+# Seconds after a 30 s period during which that period's authenticator code is still accepted. 0 = never.
+KB_TOTP_GRACE_SECONDS=0
+# The host name passkeys belong to (browsers refuse an IP address) and the exact addresses the app is opened at.
+KB_WEBAUTHN_RP_ID=localhost
+KB_WEBAUTHN_ORIGINS=http://localhost:5173,http://localhost:8080
+# preferred (default), required, or discouraged.
+KB_WEBAUTHN_USER_VERIFICATION=preferred
+
+# --- Plugins: one OAuth application per provider ------------------------------------------------------------------------
+# Callback URL to register: <KB_PUBLIC_URL>/api/integrations/<provider>/callback. Empty = that plugin cannot be connected.
+KB_GITHUB_CLIENT_ID=
+KB_GITHUB_CLIENT_SECRET=
+KB_GITHUB_SCOPES=read:user public_repo
+KB_SLACK_CLIENT_ID=
+KB_SLACK_CLIENT_SECRET=
+KB_ATLASSIAN_CLIENT_ID=
+KB_ATLASSIAN_CLIENT_SECRET=
+# Google: Drive and Gmail plugins and Google single sign-on use this application.
+KB_GOOGLE_CLIENT_ID=
+KB_GOOGLE_CLIENT_SECRET=
+# Microsoft: Teams, Outlook and OneDrive plugins use this application (single sign-on is set up on the Access page).
+KB_MICROSOFT_CLIENT_ID=
+KB_MICROSOFT_CLIENT_SECRET=
+KB_MICROSOFT_TENANT=organizations
+# Days of chat history (Slack, Teams) that are mirrored.
+KB_SYNC_HISTORY_DAYS=30
+
+# --- Public API and MCP server for other tools --------------------------------------------------------------------------
+# /api/v1 with personal access tokens (see docs/api/openapi.yaml and sdk/).
+KB_PUBLIC_API_ENABLED=false
+KB_MCP_SERVER_ENABLED=false
+
+# --- Media (audio and video) ----------------------------------------------------------------------------------------------
+# Where uploads and recordings are stored (default: backend/data/media). Point it at a mounted volume in production.
+KB_MEDIA_DIR=
+
+# --- Scheduled upkeep -----------------------------------------------------------------------------------------------------
+# Spring cron (six fields, server time zone); "-" or empty = off. One server runs each job even when several are running.
+# Re-index every Sunday at 03:00: 0 0 3 * * SUN    Duplicates every night at 02:30: 0 30 2 * * *
+KB_REINDEX_CRON=-
+KB_DUPLICATES_CRON=-
+# report = only count exact copies; trash-exact = keep the oldest of each and move the rest to Trash (restorable).
+KB_DUPLICATES_MODE=report
+
+# --- Backups (backend/scripts/backup.sh; see deploy/BACKUPS.md) ------------------------------------------------------------
+# Fingerprint of the backup custodian's OpenPGP public key. Every backup file is encrypted to it.
+KB_BACKUP_GPG_RECIPIENT=
+# Optional second custodian for the secrets bundle (it holds KB_SECRET_KEY).
+KB_BACKUP_SECRETS_GPG_RECIPIENT=
+# true in production: refuse to write a backup without a recipient.
+KB_BACKUP_REQUIRE_ENCRYPTION=false
+KB_BACKUP_KEEP=14

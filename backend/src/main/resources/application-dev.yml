@@ -1,0 +1,12 @@
+kb:
+  delivery:
+    # Local development only: e-mail and SMS codes are written to this log line instead of being sent, so every code flow
+    # can be tried without SMTP or Twilio. Refused in the prod profile.
+    dev-log: ${KB_DEV_DELIVERY_LOG:true}
+  # Local development only: "Demo administrator" and "Demo user" buttons on the sign-in page sign in as the seeded
+  # accounts with one click. Refused in the prod profile.
+  demo-login: ${KB_DEMO_LOGIN:true}
+  seed:
+    enabled: true
+    admin-password: ${KB_SEED_ADMIN_PASSWORD:}
+    user-password: ${KB_SEED_USER_PASSWORD:}

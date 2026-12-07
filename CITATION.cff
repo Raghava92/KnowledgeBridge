@@ -1,0 +1,26 @@
+cff-version: 1.2.0
+message: "If you use or build on KnowledgeBridge, please cite it as below."
+type: software
+title: "KnowledgeBridge: cited answers from your company knowledge"
+abstract: >-
+  A self-hosted, permission-aware knowledge assistant. Answers are written only from an organization's own documents,
+  recordings and connected tools, every statement links to its source passage, every quote is verified word for word,
+  and each person sees only the knowledge their access groups allow.
+authors:
+  - given-names: Mukhesh Raghava
+    family-names: Katragadda
+  - given-names: Monika
+    family-names: Juttiga
+  - given-names: Praveen
+    family-names: Kumar
+  - given-names: Marlon
+    family-names: Jones
+license: MIT
+version: 1.0.0
+date-released: 2026-12-07
+keywords:
+  - retrieval-augmented generation
+  - knowledge management
+  - citations
+  - access control
+  - self-hosted

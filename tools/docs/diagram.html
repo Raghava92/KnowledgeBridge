@@ -1,0 +1,149 @@
+<!doctype html>
+<!-- Draws one flowchart (nodes and edges parsed from a Mermaid block by build-guides.mjs) as boxes and arrows, so the
+     Word guides get a sharp picture of every diagram without a network download. -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      body { margin: 0; font: 15px/1.35 'Segoe UI', Inter, Arial, sans-serif; color: #1b2430; background: #fff; }
+      #stage { position: relative; display: inline-block; padding: 18px; background: #fff; }
+      svg { position: absolute; inset: 0; overflow: visible; }
+      .node { position: absolute; box-sizing: border-box; width: max-content; max-width: 210px; padding: 9px 14px;
+        text-align: center;
+        border: 1.5px solid #2b3440; border-radius: 10px; background: #f4f6f9; }
+      .node.pill { border-radius: 999px; background: #fff; }
+      .node.store { background: #e6edf6; border-radius: 6px 6px 16px 16px; }
+      .node.ext { border-style: dashed; background: #fff; }
+      .node.choice { background: #fff7e6; border-radius: 4px; }
+      .label { position: absolute; transform: translate(-50%, -50%); padding: 1px 6px; font-size: 12.5px; color: #3b4654;
+        background: #fff; border-radius: 4px; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <script>
+      /** Gives each node a layer: the longest path from a node with no incoming edge (edges back up a cycle are ignored). */
+      function layersOf(ids, edges) {
+        const layer = new Map(ids.map((id) => [id, 0]));
+        for (let pass = 0; pass < ids.length; pass += 1) {
+          let moved = false;
+          for (const e of edges) {
+            const next = layer.get(e.from) + 1;
+            if (next > layer.get(e.to) && next < ids.length) {
+              layer.set(e.to, next);
+              moved = true;
+            }
+          }
+          if (!moved) break;
+        }
+        return layer;
+      }
+
+      /** Orders the nodes of each layer by the average position of their neighbours, to cut down crossing lines. */
+      function orderLayers(groups, edges) {
+        for (let sweep = 0; sweep < 4; sweep += 1) {
+          const index = new Map();
+          groups.forEach((g) => g.forEach((id, i) => index.set(id, i / Math.max(1, g.length - 1))));
+          for (const g of groups) {
+            const score = (id) => {
+              const near = edges.filter((e) => e.to === id || e.from === id).map((e) => index.get(e.to === id ? e.from : e.to));
+              return near.length ? near.reduce((a, b) => a + b, 0) / near.length : index.get(id);
+            };
+            g.sort((a, b) => score(a) - score(b));
+          }
+        }
+      }
+
+      /** Places the measured nodes in columns (LR) or rows (TD) and returns the stage size. */
+      function place(groups, size, across) {
+        const gapMain = across ? 74 : 54;
+        const gapCross = across ? 22 : 30;
+        const span = groups.map((g) => g.reduce((t, id) => t + (across ? size[id].h : size[id].w) + gapCross, -gapCross));
+        const widest = Math.max(...span);
+        const pos = {};
+        let main = 0;
+        groups.forEach((g, li) => {
+          let cross = (widest - span[li]) / 2;
+          const thick = Math.max(...g.map((id) => (across ? size[id].w : size[id].h)));
+          for (const id of g) {
+            const s = size[id];
+            pos[id] = across
+              ? { x: main + (thick - s.w) / 2, y: cross, w: s.w, h: s.h }
+              : { x: cross, y: main + (thick - s.h) / 2, w: s.w, h: s.h };
+            cross += (across ? s.h : s.w) + gapCross;
+          }
+          main += thick + gapMain;
+        });
+        return { pos, width: across ? main - gapMain : widest, height: across ? widest : main - gapMain };
+      }
+
+      /** Draws one edge as a smooth arrow, with its label at the middle. */
+      function edgePath(svg, stage, a, b, label, across) {
+        const ns = 'http://www.w3.org/2000/svg';
+        const [x1, y1] = across ? [a.x + a.w, a.y + a.h / 2] : [a.x + a.w / 2, a.y + a.h];
+        const [x2, y2] = across ? [b.x - 2, b.y + b.h / 2] : [b.x + b.w / 2, b.y - 2];
+        const bend = across ? (x2 - x1) / 2 : (y2 - y1) / 2;
+        const path = document.createElementNS(ns, 'path');
+        const d = across
+          ? `M${x1},${y1} C${x1 + bend},${y1} ${x2 - bend},${y2} ${x2},${y2}`
+          : `M${x1},${y1} C${x1},${y1 + bend} ${x2},${y2 - bend} ${x2},${y2}`;
+        path.setAttribute('d', d);
+        path.setAttribute('fill', 'none');
+        path.setAttribute('stroke', '#5b6675');
+        path.setAttribute('stroke-width', '1.6');
+        path.setAttribute('marker-end', 'url(#arrow)');
+        svg.appendChild(path);
+        if (!label) return;
+        const tag = document.createElement('span');
+        tag.className = 'label';
+        tag.textContent = label;
+        tag.style.left = (x1 + x2) / 2 + 'px';
+        tag.style.top = (y1 + y2) / 2 + 'px';
+        stage.appendChild(tag);
+      }
+
+      /** Draws a whole graph ({ direction, nodes: [{id, text, shape}], edges: [{from, to, label}] }). */
+      window.draw = (graph) => {
+        const stage = document.getElementById('stage');
+        const size = {};
+        const boxes = {};
+        for (const n of graph.nodes) {
+          const box = document.createElement('div');
+          box.className = 'node ' + n.shape;
+          box.textContent = n.text;
+          stage.appendChild(box);
+          const r = box.getBoundingClientRect();
+          size[n.id] = { w: Math.ceil(r.width), h: Math.ceil(r.height) };
+          boxes[n.id] = box;
+        }
+        const ids = graph.nodes.map((n) => n.id);
+        const layer = layersOf(ids, graph.edges);
+        const groups = [];
+        ids.forEach((id) => (groups[layer.get(id)] ??= []).push(id));
+        const filled = groups.filter(Boolean);
+        orderLayers(filled, graph.edges);
+        // A left-to-right chart with many columns would shrink too much on a printed page, so it is drawn top to bottom.
+        const across = graph.direction === 'LR' && filled.length <= 4;
+        const { pos, width, height } = place(filled, size, across);
+        for (const id of ids) {
+          Object.assign(boxes[id].style, { left: pos[id].x + 18 + 'px', top: pos[id].y + 18 + 'px', width: size[id].w + 'px' });
+        }
+        stage.style.width = width + 'px';
+        stage.style.height = height + 'px';
+        const svg = document.querySelector('svg');
+        stage.prepend(svg);
+        svg.setAttribute('width', width + 36);
+        svg.setAttribute('height', height + 36);
+        const shift = (p) => ({ ...p, x: p.x + 18, y: p.y + 18 });
+        for (const e of graph.edges) edgePath(svg, stage, shift(pos[e.from]), shift(pos[e.to]), e.label, across);
+      };
+    </script>
+    <svg aria-hidden="true">
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#5b6675" />
+        </marker>
+      </defs>
+    </svg>
+  </body>
+</html>

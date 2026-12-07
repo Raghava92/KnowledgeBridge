@@ -1,0 +1,189 @@
+# Launch-readiness scan: run "preflight scan --verbose" from this folder. See docs/EXTENDING.md, section CI.
+projectName: KnowledgeBridge
+stack: vite
+services:
+  activecampaign:
+    declared: false
+  algolia:
+    declared: false
+  amplitude:
+    declared: false
+  anthropic:
+    declared: true
+  auth0:
+    declared: false
+  aweber:
+    declared: false
+  aws_s3:
+    declared: false
+  aws_ses:
+    declared: false
+  beehiiv:
+    declared: false
+  braintree:
+    declared: false
+  bugsnag:
+    declared: false
+  buttondown:
+    declared: false
+  campaignmonitor:
+    declared: false
+  clerk:
+    declared: false
+  cloudflare:
+    declared: false
+  cloudinary:
+    declared: false
+  cohere:
+    declared: false
+  convertkit:
+    declared: false
+  convex:
+    declared: false
+  cookiebot:
+    declared: false
+  cookieconsent:
+    declared: false
+  cookieyes:
+    declared: false
+  crisp:
+    declared: false
+  datadog:
+    declared: false
+  datafast:
+    declared: false
+  discord:
+    declared: false
+  drip:
+    declared: false
+  elasticsearch:
+    declared: false
+  fathom:
+    declared: false
+  firebase:
+    declared: false
+  fullres:
+    declared: false
+  google_ai:
+    declared: true
+  google_analytics:
+    declared: false
+  grok:
+    declared: false
+  honeybadger:
+    declared: false
+  hotjar:
+    declared: false
+  huggingface:
+    declared: true
+  intercom:
+    declared: false
+  iubenda:
+    declared: false
+  klaviyo:
+    declared: false
+  lemonsqueezy:
+    declared: false
+  logrocket:
+    declared: false
+  mailchimp:
+    declared: false
+  mailgun:
+    declared: false
+  mistral:
+    declared: false
+  mixpanel:
+    declared: false
+  newrelic:
+    declared: false
+  onetrust:
+    declared: false
+  openai:
+    declared: true
+  paddle:
+    declared: false
+  paypal:
+    declared: false
+  perplexity:
+    declared: false
+  plausible:
+    declared: false
+  posthog:
+    declared: false
+  postmark:
+    declared: false
+  rabbitmq:
+    declared: false
+  redis:
+    declared: false
+  replicate:
+    declared: false
+  resend:
+    declared: false
+  rollbar:
+    declared: false
+  segment:
+    declared: false
+  sendgrid:
+    declared: false
+  sentry:
+    declared: false
+  sidekiq:
+    declared: false
+  slack:
+    declared: true
+  stripe:
+    declared: false
+  supabase:
+    declared: false
+  termly:
+    declared: false
+  together_ai:
+    declared: false
+  twilio:
+    declared: true
+  umami:
+    declared: false
+  workos:
+    declared: false
+checks:
+  envParity:
+    enabled: false
+  seoMeta:
+    enabled: true
+    mainLayout: frontend/index.html
+  security:
+    enabled: false
+  secrets:
+    enabled: true
+  adsTxt:
+    enabled: false
+  license:
+    enabled: false
+  indexNow:
+    enabled: false
+    key: ""
+  emailAuth:
+    enabled: false
+  humansTxt:
+    enabled: false
+ignore:
+  # A private, signed-in app: no public pages to list in a sitemap, mark up for search or point a canonical at.
+  - sitemap
+  - structured_data
+  - canonical
+  # Each company that installs KnowledgeBridge publishes its own privacy policy and terms.
+  - legal_pages
+  # The web app lives in frontend/: its public files are checked by frontend/preflight.yml.
+  - favicon
+  - robots_txt
+  - llms_txt
+  - error_pages
+  # Set-aside work and build output are not shipped source.
+  - "ignore/**"
+  - "**/node_modules/**"
+  - "**/dist/**"
+  - "backend/target/**"
+  - "backend/data/**"
+  # The Python SDK has no runtime dependencies, so there is nothing for pip-audit to read.
+  - "sdk/python/**"

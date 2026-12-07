@@ -1,0 +1,28 @@
+# Production profile (Windows service behind an https reverse proxy). Secrets come from backend/config/local.properties
+# or the service environment, never from this file. ProductionGuard refuses to start when they are missing.
+server:
+  address: 127.0.0.1            # only the local reverse proxy can reach the app
+  forward-headers-strategy: framework   # trust X-Forwarded-* because only the proxy on this machine can connect
+  servlet:
+    session:
+      cookie:
+        secure: true
+  tomcat:
+    max-swallow-size: 2MB
+  error:
+    include-message: never
+    include-stacktrace: never
+    include-binding-errors: never
+kb:
+  seed:
+    enabled: false
+logging:
+  file:
+    name: logs/knowledgebridge.log
+  logback:
+    rollingpolicy:
+      max-file-size: 20MB
+      max-history: 30
+      total-size-cap: 1GB
+  level:
+    root: INFO

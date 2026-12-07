@@ -1,0 +1,23 @@
+spring:
+  datasource:
+    url: ${DB_TEST_URL}
+    hikari:
+      # Spring caches one context per distinct test configuration; a small pool each keeps PostgreSQL under max_connections.
+      maximum-pool-size: 3
+      minimum-idle: 0
+      idle-timeout: 10000
+kb:
+  egress:
+    allow-loopback: true # the fake provider servers in the plugin suites listen on localhost
+  security:
+    second-factor-enabled: true
+    require-second-factor: false
+    step-up-default: true # the step-up suites check the confirmation that an administrator can switch off
+    step-up: false # the suites that are not about step-up call sensitive admin routes directly; StepUpIT turns it on
+  groups:
+    script: ""
+  models:
+    bootstrap: false
+  rerank:
+    # Tests never start the local reranker process; search keeps the index order.
+    script: target/no-reranker-in-tests.py

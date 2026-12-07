@@ -1,0 +1,78 @@
+name: security
+
+# Secret and dependency scanning. Runs on every push and pull request, and weekly so that newly published
+# vulnerabilities in unchanged dependencies are still found.
+# Actions are pinned to full commit SHAs and scanner images to versions; Dependabot (.github/dependabot.yml) keeps
+# the pins current.
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret scan (whole history)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: gitleaks
+        # Findings are redacted in the log. Add confirmed false positives to .gitleaksignore, never real secrets.
+        run: >-
+          docker run --rm -v "${{ github.workspace }}:/repo" zricethezav/gitleaks:v8.30.1
+          git /repo --redact --verbose --exit-code 1
+
+  dependencies:
+    name: Known-vulnerable dependencies
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: npm audit (frontend, shipped packages, high and critical)
+        working-directory: frontend
+        run: npm audit --omit=dev --audit-level=high
+      - name: Trivy (backend Maven and frontend npm, high and critical)
+        run: >-
+          docker run --rm -v "${{ github.workspace }}:/src" aquasec/trivy:0.77.0
+          fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
+
+  launch-readiness:
+    name: Launch readiness (Preflight)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - name: Install Preflight
+        run: npm install -g @preflightsh/preflight@1.2.0
+      - name: Whole project (services, secrets, npm dependencies, SEO tags)
+        # Warnings exit 1 and are reported without failing the job; errors exit 2 and fail it. A fork's pull request
+        # skips the dependency audit, which runs the package manager on the fork's configuration.
+        run: |
+          skip=""
+          if [ "${{ github.event.pull_request.head.repo.fork }}" = "true" ]; then skip="--skip vulnerability"; fi
+          preflight scan --ci --verbose $skip || [ $? -eq 1 ]
+      - name: Web app (icons, manifest, robots.txt, llms.txt, error page, social tags)
+        working-directory: frontend
+        run: preflight scan --ci --verbose || [ $? -eq 1 ]
+
+  dependency-review:
+    name: Dependency review (pull requests)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+        with:
+          fail-on-severity: high
+          deny-licenses: AGPL-3.0, GPL-3.0

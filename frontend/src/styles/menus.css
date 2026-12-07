@@ -1,0 +1,338 @@
+/*
+ * One menu surface for every dropdown and context menu, modelled on the chat box's @ list and tone menu: a soft,
+ * rounded popover with no hard edge, rounded rows whose hover fill fades in, and a borderless search that opens in the
+ * dropdown's own trigger. Loaded last, so it wins over the older per-menu rules.
+ */
+:root:root
+  :is(
+    .select-options,
+    .overflow-menu-list,
+    .file-chooser-menu,
+    .query-menu-panel,
+    .export-options,
+    .slash-menu,
+    .scope-menu
+  ) {
+  border: 0;
+  border-radius: 10px;
+  padding: 4px;
+  background: var(--popover);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 7%, transparent),
+    0 10px 32px -6px rgb(0 0 0 / 0.18),
+    0 2px 6px rgb(0 0 0 / 0.06);
+}
+:root:root[data-color-mode='dark']
+  :is(
+    .select-options,
+    .overflow-menu-list,
+    .file-chooser-menu,
+    .query-menu-panel,
+    .export-options,
+    .slash-menu,
+    .scope-menu
+  ) {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--text) 12%, transparent),
+    0 12px 36px -6px rgb(0 0 0 / 0.55);
+}
+
+/* Rows: rounded, with a fill that fades in rather than snapping. */
+:root:root :is(.select-option, .overflow-menu-list button, .file-chooser-menu button, .menu-row) {
+  border-radius: 8px;
+  transition:
+    background-color 120ms ease,
+    color 120ms ease;
+}
+:root:root .overflow-menu-list {
+  gap: 1px;
+  min-inline-size: 168px;
+}
+:root:root .overflow-menu-list button {
+  min-block-size: 32px;
+  padding: 5px 10px;
+  gap: 8px;
+  font-size: 0.8125rem;
+  line-height: 20px;
+}
+:root:root .overflow-menu-list button > svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+:root:root .select-options .select-option {
+  min-block-size: 32px;
+  padding: 5px 10px;
+  font-size: 0.8125rem;
+  line-height: 20px;
+}
+:root:root .select-options {
+  display: grid;
+  gap: 1px;
+}
+:root:root .file-chooser-menu button {
+  padding: 6px 10px;
+}
+:root:root .overflow-menu-list button:hover:not(:disabled),
+:root:root .overflow-menu-list button:focus-visible,
+:root:root .file-chooser-menu button:hover,
+:root:root .file-chooser-menu button:focus-visible {
+  background: var(--row-hover);
+}
+:root:root .overflow-menu-list button:focus-visible,
+:root:root .file-chooser-menu button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--text) 35%, transparent);
+  outline-offset: -2px;
+}
+:root:root .overflow-menu-list button[data-danger]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--danger-text) 10%, transparent);
+}
+:root:root .overflow-menu-list button > svg {
+  flex: none;
+  color: var(--muted);
+}
+:root:root .overflow-menu-list button[data-danger] > svg {
+  color: inherit;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root :is(.select-option, .overflow-menu-list button, .file-chooser-menu button, .menu-row) {
+    transition: none;
+  }
+}
+
+/* Folder and file pickers lift slightly under the pointer. */
+:root:root .folder-tile {
+  transition: background-color 120ms ease;
+}
+:root:root .folder-tile:hover {
+  box-shadow: 0 6px 18px -8px rgb(0 0 0 / 0.22);
+}
+:root:root .file-chooser-menu button:hover {
+  box-shadow: 0 2px 8px -4px rgb(0 0 0 / 0.18);
+}
+
+/* Search inside the trigger: while a dropdown is open its trigger becomes a borderless search box in the same spot. */
+:root:root .select-control.is-searching > .select-trigger {
+  opacity: 0;
+  pointer-events: none;
+}
+:root:root .select-search {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  block-size: 100%;
+  z-index: 1;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-inline: 12px 10px;
+  border-radius: var(--ctl-r, 8px);
+  background: var(--ctl-fill, var(--field));
+  color: var(--muted);
+  cursor: text;
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 22%, transparent);
+}
+:root:root .select-search > svg {
+  flex: none;
+}
+:root:root .select-search input {
+  flex: 1;
+  min-inline-size: 0;
+  min-block-size: 0;
+  block-size: auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+:root:root .select-search input:is(:hover, :focus, :focus-visible, :active) {
+  outline: 2px solid transparent;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+:root:root .select-search input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  block-size: 100%;
+  border-radius: 0;
+}
+:root:root .select-search input::selection {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+:root:root .select-search input::-webkit-search-cancel-button {
+  display: none;
+}
+:root:root .select-search input::placeholder {
+  color: var(--muted);
+}
+
+/*
+ * Chat box focus: a soft glow in the theme's own beam colour (the colour its border lights up with) instead of a thin
+ * dark border. It fades out as soon as typing starts, so it marks where focus is without sitting around the words.
+ */
+:root {
+  --composer-glow: #9455d6;
+}
+:root[data-color-mode='dark'] {
+  --composer-glow: #b99afa;
+}
+:root:root .query-composer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--composer-glow) 55%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--composer-glow) 16%, transparent),
+    0 0 28px -6px color-mix(in srgb, var(--composer-glow) 50%, transparent);
+  transition: opacity 200ms cubic-bezier(0.33, 0, 0.67, 1);
+}
+:root:root .query-composer:focus-within:not([data-typing='true'])::after {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root .query-composer::after {
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  :root:root .query-composer:focus-within {
+    outline: 2px solid Highlight;
+  }
+}
+
+/* Switches inside the unified chat settings panel. */
+.query-options button {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.query-options button:hover:not(:disabled),
+.query-options button:focus-visible {
+  background: var(--row-hover);
+}
+.query-options button:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--text) 35%, transparent);
+  outline-offset: -2px;
+}
+.query-options button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.search-options-icon {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+}
+.search-options-text {
+  display: grid;
+  gap: 1px;
+  min-inline-size: 0;
+}
+.search-options-text strong {
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+.search-options-text small {
+  font-size: 0.6875rem;
+  color: var(--muted);
+  line-height: 1.35;
+}
+.search-options-switch {
+  position: relative;
+  inline-size: 28px;
+  block-size: 16px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 18%, transparent);
+  transition: background-color 140ms ease;
+}
+.search-options-switch > span {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: 50%;
+  background: var(--card);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+  transition: transform 140ms ease;
+}
+.query-options button[aria-checked='true'] .search-options-switch {
+  background: var(--text);
+}
+.query-options button[aria-checked='true'] .search-options-switch > span {
+  transform: translateX(12px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .search-options-switch,
+  .search-options-switch > span {
+    animation: none;
+    transition: none;
+  }
+}
+@media (forced-colors: active) {
+  .query-options button[aria-checked='true'] .search-options-switch {
+    background: Highlight;
+  }
+}
+
+/* One row of labelled actions, with horizontal scrolling in a narrow viewport. */
+:root:root .overflow-menu-list.action-hub {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 6px;
+  inline-size: max-content;
+  min-inline-size: 0;
+  max-inline-size: calc(100dvw - 16px);
+  overflow: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: x proximity;
+}
+:root:root .action-hub .motion-popup-content > button {
+  flex: none;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-inline-size: 4rem;
+  max-inline-size: 6.25rem;
+  min-block-size: 52px;
+  padding: 6px 7px;
+  border-radius: 10px;
+  background: transparent;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  text-align: center;
+  scroll-snap-align: start;
+}
+.action-hub-icon {
+  display: grid;
+  place-items: center;
+}
+.action-hub-icon svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+.action-hub-label {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}

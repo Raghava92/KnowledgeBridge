@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+  <modelVersion>4.0.0</modelVersion>
+  <parent>
+    <groupId>org.springframework.boot</groupId>
+    <artifactId>spring-boot-starter-parent</artifactId>
+    <version>4.2.0</version>
+    <relativePath/>
+  </parent>
+  <groupId>com.knowledgebridge</groupId>
+  <artifactId>knowledgebridge-backend</artifactId>
+  <version>0.1.0</version>
+  <name>knowledgebridge-backend</name>
+  <properties>
+    <java.version>21</java.version>
+    <flyway.version>11.20.3</flyway.version>
+    <pdfbox.version>3.0.8</pdfbox.version>
+    <poi.version>5.5.1</poi.version>
+    <commons-csv.version>1.14.1</commons-csv.version>
+    <webauthn4j.version>0.31.11.RELEASE</webauthn4j.version>
+    <zxing.version>3.5.4</zxing.version>
+  </properties>
+  <dependencies>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-jdbc</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-validation</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-mail</artifactId></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-flyway</artifactId></dependency>
+    <dependency><groupId>org.flywaydb</groupId><artifactId>flyway-database-postgresql</artifactId></dependency>
+    <dependency><groupId>org.postgresql</groupId><artifactId>postgresql</artifactId><scope>runtime</scope></dependency>
+    <dependency><groupId>org.apache.pdfbox</groupId><artifactId>pdfbox</artifactId><version>${pdfbox.version}</version></dependency>
+    <dependency><groupId>org.apache.poi</groupId><artifactId>poi-ooxml</artifactId><version>${poi.version}</version></dependency>
+    <dependency><groupId>org.apache.commons</groupId><artifactId>commons-csv</artifactId><version>${commons-csv.version}</version></dependency>
+    <!-- 7z archives: commons-compress (from POI) reads them; xz provides its LZMA decoders. -->
+    <dependency><groupId>org.tukaani</groupId><artifactId>xz</artifactId><version>1.9</version></dependency>
+    <!-- Argon2id hashing: Spring Security's Argon2PasswordEncoder runs on the Bouncy Castle implementation. -->
+    <dependency><groupId>org.bouncycastle</groupId><artifactId>bcprov-jdk18on</artifactId><version>1.87</version></dependency>
+    <dependency><groupId>com.webauthn4j</groupId><artifactId>webauthn4j-core</artifactId><version>${webauthn4j.version}</version></dependency>
+    <dependency><groupId>com.google.zxing</groupId><artifactId>core</artifactId><version>${zxing.version}</version></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc-test</artifactId><scope>test</scope></dependency>
+    <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-security-test</artifactId><scope>test</scope></dependency>
+  </dependencies>
+  <build>
+    <!-- The public API contract (docs/api/openapi.yaml) ships inside the server, which serves it at /api/v1/openapi.yaml. -->
+    <resources>
+      <resource><directory>src/main/resources</directory></resource>
+      <resource><directory>../docs/api</directory><targetPath>api</targetPath><includes><include>openapi.yaml</include></includes></resource>
+    </resources>
+    <plugins>
+      <plugin><groupId>org.springframework.boot</groupId><artifactId>spring-boot-maven-plugin</artifactId></plugin>
+      <!-- Integration tests (*IT) run with the unit tests. Live tests call GBrain and OpenRouter and cost money,
+           so they run only with -Plive. -->
+      <plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <includes><include>**/*Test.java</include><include>**/*IT.java</include></includes>
+          <excludedGroups>live</excludedGroups>
+        </configuration>
+      </plugin>
+    </plugins>
+  </build>
+  <profiles>
+    <profile>
+      <id>live</id>
+      <build><plugins><plugin>
+        <groupId>org.apache.maven.plugins</groupId><artifactId>maven-surefire-plugin</artifactId>
+        <configuration>
+          <excludedGroups combine.self="override"/>
+          <groups>live</groups>
+        </configuration>
+      </plugin></plugins></build>
+    </profile>
+  </profiles>
+</project>

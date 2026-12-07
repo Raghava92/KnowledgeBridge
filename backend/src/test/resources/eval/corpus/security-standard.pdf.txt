@@ -1,0 +1,16 @@
+Information Security Standard ISS-4, version 3.2, owner: Security Office.
+Scope: all systems that store or process company or customer data.
+Section 1 Accounts. Every person has one named account. Shared accounts are forbidden except break-glass accounts kept in the vault.
+Section 2 Passwords. Passwords are at least 14 characters. Passwords are not rotated on a schedule; they are changed only when compromise is suspected. Multi-factor authentication is mandatory for every account with access to customer data.
+=====PAGE=====
+Section 3 Access reviews. Managers review the access of their team every quarter. Administrator rights are reviewed every month by the Security Office. Access of leavers is removed on their last working day, and within four hours for involuntary leavers.
+Section 4 Encryption. Data at rest uses AES-256. Data in transit uses TLS 1.2 or newer. Encryption keys are rotated every 12 months and immediately after a suspected key exposure.
+=====PAGE=====
+Section 5 Incident severity.
+SEV1: customer data exposed or the main product unavailable. Response within 15 minutes, executive informed within 1 hour, regulator notified within 72 hours where required.
+SEV2: one major feature unavailable or degraded for many customers. Response within 30 minutes.
+SEV3: a minor feature degraded or an internal tool unavailable. Response within one business day.
+Section 6 Logging. Security logs are kept for 400 days. Application logs are kept for 30 days and must not contain passwords, tokens or full card numbers.
+=====PAGE=====
+Section 7 Vendors. Vendors that process customer data complete a security questionnaire before contract signature and every two years after. A vendor with a SEV1-equivalent breach is reviewed within 10 business days.
+Section 8 Exceptions. Exceptions to this standard are approved by the CISO for at most six months and are recorded in the risk register.

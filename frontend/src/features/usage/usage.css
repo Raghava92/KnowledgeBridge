@@ -1,0 +1,266 @@
+.analytics-page {
+  max-width: 1280px;
+  min-width: 0;
+  --chart-success: #3b82f6;
+  --chart-danger: #f97316;
+  --chart-neutral: #a3a3a3;
+  --chart-model-0: #3b82f6;
+  --chart-model-1: #8b5cf6;
+  --chart-model-2: #06b6d4;
+  --chart-model-3: #f43f5e;
+  --report-open: #3b82f6;
+  --report-investigating: #f59e0b;
+  --report-confirmed: #8b5cf6;
+  --report-resolved: #10b981;
+  --report-dismissed: #a3a3a3;
+}
+:root[data-color-mode='dark'] .analytics-page {
+  --chart-success: #3b82f6;
+  --chart-danger: #f97316;
+  --chart-neutral: #a3a3a3;
+  --chart-model-0: #3b82f6;
+  --chart-model-1: #8b5cf6;
+  --chart-model-2: #06b6d4;
+  --chart-model-3: #f43f5e;
+  --report-open: #3b82f6;
+  --report-investigating: #f59e0b;
+  --report-confirmed: #8b5cf6;
+  --report-resolved: #10b981;
+  --report-dismissed: #a3a3a3;
+}
+.usage-page {
+  min-width: 0;
+  gap: 18px;
+}
+.usage-note {
+  color: var(--muted);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.usage-section {
+  min-width: 0;
+  padding: 18px;
+  background: var(--surface);
+  border-radius: 14px;
+  display: grid;
+  gap: 12px;
+}
+.usage-section h2,
+.analytics-detail-title {
+  font-size: 1rem;
+  font-weight: var(--weight-label);
+}
+.usage-section > p {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+.usage-table {
+  width: 100%;
+  font-size: 0.8125rem;
+}
+.usage-table :is(th, td) {
+  padding: 10px;
+  text-align: left;
+  vertical-align: top;
+  font-variant-numeric: tabular-nums;
+}
+.usage-table thead th {
+  white-space: nowrap;
+}
+.usage-table tbody th {
+  min-width: 140px;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+.usage-table small {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.6875rem;
+  font-weight: var(--weight-text);
+  color: var(--muted);
+}
+
+.analytics-graphic {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+.analytics-graphic figcaption {
+  font-size: 0.875rem;
+  font-weight: var(--weight-label);
+}
+
+.analytics-split {
+  display: flex;
+  height: 14px;
+  background: var(--control-surface);
+  border-radius: 7px;
+  overflow: hidden;
+}
+.analytics-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  font-size: 0.75rem;
+}
+.analytics-legend span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.analytics-legend i {
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  flex: 0 0 8px;
+}
+
+.analytics-pagination {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  align-items: center;
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+.report-status {
+  --status-color: var(--report-open);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  border-radius: 6px;
+  padding: 4px 8px;
+  color: var(--text);
+  background: color-mix(in srgb, var(--status-color) 17%, var(--surface));
+  font-size: 0.75rem;
+  text-transform: capitalize;
+}
+.report-status::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--status-color);
+}
+.report-status[data-status='investigating'] {
+  --status-color: var(--report-investigating);
+}
+.report-status[data-status='confirmed'] {
+  --status-color: var(--report-confirmed);
+}
+.report-status[data-status='resolved'] {
+  --status-color: var(--report-resolved);
+}
+.report-status[data-status='dismissed'] {
+  --status-color: var(--report-dismissed);
+}
+.chat-review-dialog {
+  width: min(760px, calc(100vw - 32px));
+}
+.chat-report-body {
+  display: grid;
+  gap: 14px;
+  padding-top: 14px;
+}
+.chat-report-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  max-height: 300px;
+  overflow: auto;
+}
+@media (max-width: 650px) {
+  .usage-section {
+    padding: 14px;
+  }
+}
+@media (forced-colors: active) {
+  .analytics-split,
+  .analytics-bar-track,
+  .analytics-donut,
+  .report-status {
+    border: 1px solid CanvasText;
+  }
+  .analytics-split span,
+  .analytics-bar-track > span {
+    background: Highlight !important;
+  }
+  .report-status::before {
+    background: CanvasText;
+  }
+}
+
+.chat-review-button.button {
+  background: var(--primary-fill);
+  color: var(--primary-text);
+  border: 0;
+  min-width: 76px;
+}
+.chat-review-button.button:hover {
+  background: color-mix(in srgb, var(--primary-fill), var(--primary-text) 8%);
+  color: var(--primary-text);
+}
+.chat-review-section {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--surface), var(--text) 5%);
+}
+.chat-review-section h3,
+.chat-review-label {
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.chat-review-section .chat-report-text {
+  margin: 0;
+  color: var(--text);
+  line-height: 1.75;
+}
+.chat-review-section.concern {
+  background: color-mix(in srgb, var(--surface), var(--report-open) 12%);
+}
+.chat-review-section textarea {
+  min-height: 100px;
+  background: var(--field-surface);
+}
+
+:root[data-color-mode='dark'] .analytics-page {
+  --chart-success: #60a5fa;
+  --chart-danger: #fb923c;
+  --chart-model-0: #60a5fa;
+  --chart-model-1: #a78bfa;
+  --chart-model-2: #22d3ee;
+  --chart-model-3: #fb7185;
+  --report-open: #60a5fa;
+  --report-investigating: #fbbf24;
+  --report-confirmed: #a78bfa;
+  --report-resolved: #34d399;
+}
+
+.report-metadata {
+  display: grid;
+  gap: 8px;
+  font-size: 0.8125rem;
+}
+.report-metadata > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  align-items: baseline;
+}
+.report-metadata dt::after {
+  content: ':';
+}
+.report-metadata dd {
+  margin: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}

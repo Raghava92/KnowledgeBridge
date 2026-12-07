@@ -1,0 +1,13 @@
+[
+  {"file": "hr-leave-policy.txt", "mime": "text/plain", "group": "kb-all", "title": "Employee leave policy",
+   "description": "Sample: annual, sick and parental leave rules."},
+  {"file": "support-portal-project-brief.md", "mime": "text/markdown", "group": "kb-all", "title": "Support Portal project brief",
+   "description": "Sample: goals, owners and timeline of a fictional project."},
+  {"file": "support-portal-release-checklist.docx",
+   "mime": "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "group": "kb-all",
+   "title": "Support Portal release checklist", "description": "Sample: go-live steps and sign-offs."},
+  {"file": "team-directory.csv", "mime": "text/csv", "group": "kb-all", "title": "Team directory",
+   "description": "Sample: fictional people, roles and projects (example.com addresses)."},
+  {"file": "engineering-access-guide.pdf", "mime": "application/pdf", "group": "kb-eng", "title": "Engineering access guide",
+   "description": "Sample: how engineers request system access. Visible to the Engineering group only."}
+]

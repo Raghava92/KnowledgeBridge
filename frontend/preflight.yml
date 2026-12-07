@@ -1,0 +1,21 @@
+# Launch-readiness scan of the web app alone: run "preflight scan --verbose" in this folder.
+# The project-wide scan (backend, SDKs, services, secrets) uses the preflight.yml in the project root.
+projectName: KnowledgeBridge web app
+stack: vite
+checks:
+  seoMeta:
+    enabled: true
+    mainLayout: index.html
+  secrets:
+    enabled: true
+ignore:
+  # A private, signed-in app: no public pages to list in a sitemap, mark up for search or point a canonical at.
+  - sitemap
+  - structured_data
+  - canonical
+  # Each company that installs KnowledgeBridge publishes its own privacy policy and terms.
+  - legal_pages
+  - "node_modules/**"
+  - "dist/**"
+  - "test-results/**"
+  - "playwright-report/**"

@@ -1,0 +1,1 @@
+{"services":{"payments":{"requestTimeoutSeconds":45,"maxRetries":3,"region":"eu-west-1"},"search":{"requestTimeoutSeconds":10,"maxRetries":1,"region":"us-east-2"}},"featureFlags":{"newCheckout":true}}

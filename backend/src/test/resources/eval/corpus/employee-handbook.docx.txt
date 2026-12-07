@@ -1,0 +1,72 @@
+# Employee Handbook 2026
+
+This handbook applies to all permanent employees of Northwind Analytics in every country unless a local addendum says otherwise. Contractors follow their contract.
+
+## 1. Working hours
+
+Core hours are 10:00 to 15:00 local time. Outside core hours employees choose their own schedule. A normal week is 38 hours. Overtime must be approved in advance by the line manager and is paid at 1.5 times the hourly rate, or 2 times on public holidays.
+
+## 2. Remote work
+
+### 2.1 Eligibility
+
+Employees who have passed probation may work remotely up to three days a week. Teams in the warehouse and the lab are excluded because their work needs physical presence.
+
+### 2.2 Home office stipend
+
+A one-time home office stipend of 450 euros is paid after probation. A monthly internet allowance of 30 euros is paid to employees who work remotely at least two days a week. Receipts are not required for the internet allowance.
+
+### 2.3 Working abroad
+
+Working from another country is allowed for at most 20 working days per calendar year and needs approval from People Operations at least two weeks before travel, because of tax and insurance rules.
+
+## 3. Leave
+
+### 3.1 Annual leave
+
+Annual leave is described in the separate HR leave policy.
+
+### 3.2 Parental leave
+
+Birth parents receive 16 weeks of fully paid parental leave. Non-birth parents receive 10 weeks of fully paid parental leave. Leave can be taken in up to three blocks within 18 months of the birth or adoption. Notice of at least eight weeks is required for the first block.
+
+### 3.3 Sick leave
+
+Employees report sickness to their manager before 09:30 on the first day. A doctor's note is needed from the fourth consecutive sick day. Sick days do not reduce annual leave.
+
+### 3.4 Bereavement leave
+
+Up to five paid days are granted for the death of a close family member and up to two paid days for other relatives.
+
+## 4. Travel and expenses
+
+### 4.1 Booking
+
+Trips are booked through the travel portal. Flights under six hours are economy class; flights of six hours or more may be premium economy.
+
+### 4.2 Daily allowance
+
+| Region | Daily allowance | Hotel limit per night |
+| --- | --- | --- |
+| Domestic | 45 euros | 140 euros |
+| Europe | 60 euros | 180 euros |
+| North America | 75 dollars | 260 dollars |
+| Asia Pacific | 70 dollars | 220 dollars |
+
+The daily allowance covers meals and local transport. Alcohol is never reimbursed.
+
+### 4.3 Claims
+
+Expense claims are submitted within 30 days of the trip with receipts for every item above 25 euros. Late claims need director approval.
+
+## 5. Equipment
+
+Every employee receives a laptop that is replaced every four years. Personal devices may read company e-mail only with the device management app installed. Lost or stolen devices are reported to IT within 24 hours.
+
+## 6. Learning budget
+
+Each employee has a learning budget of 1,200 euros per year for courses, books and conferences. Unused budget does not carry over. Certifications required for the role are paid in full outside this budget.
+
+## 7. Code of conduct
+
+Gifts from suppliers worth more than 50 euros must be declared to Compliance. Conflicts of interest are reported to the line manager in writing.

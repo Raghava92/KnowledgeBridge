@@ -1,0 +1,241 @@
+/* Settings cards are narrow: the label keeps one line and the control takes what is left, instead of a fixed 240px. */
+.settings-card .setting-row:has(> .select-control) {
+  grid-template-columns: max-content minmax(0, 1fr);
+}
+/* A label with a picker and two buttons does not fit on one line in a card: the label sits above. */
+.settings-content .settings-card .setting-row:has(> .spacing-controls) {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+}
+.settings-card .setting-row > span:first-child {
+  white-space: nowrap;
+}
+.settings-content .settings-card .setting-row .select-control {
+  width: 100%;
+  flex: 1 1 auto;
+}
+
+/* Privacy and data: one fixed name column, so every control lines up under the one above it. */
+.privacy-page .sec-row {
+  grid-template-columns: minmax(0, 280px) minmax(0, 1fr) auto;
+}
+.privacy-page .sec-row > *:first-child {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 640px) {
+  .privacy-page .sec-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Privacy › Sensitivity: laid out like the Knowledge page, but folders open inside the tab, so the path and tiles are buttons. */
+.sensitivity-browser,
+.sensitivity-items {
+  display: grid;
+  gap: var(--space-4);
+}
+.sensitivity-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+.sensitivity-toolbar .search-field {
+  margin-inline-start: auto;
+  min-inline-size: min(100%, 260px);
+}
+.folder-breadcrumbs button {
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.folder-breadcrumbs button:hover {
+  color: var(--text);
+  text-decoration: underline;
+}
+button.folder-tile {
+  inline-size: 100%;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.sensitivity-browser .folder-grid-item .folder-tile {
+  padding-inline-end: 52px;
+}
+.sensitivity-browser .folder-tile-text {
+  justify-items: start;
+}
+.folder-tile-menu {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-end: 8px;
+  z-index: 1;
+}
+.sensitivity-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.sensitivity-item > svg {
+  flex: none;
+  color: var(--muted);
+}
+.sensitivity-table th:last-child,
+.sensitivity-table td:last-child {
+  inline-size: 1%;
+  text-align: end;
+}
+
+/* One word for a level or for what a model may read: green open, neutral, amber limited, red closed. */
+.sensitivity-chip,
+.state-chip {
+  display: inline-flex;
+  align-items: center;
+  inline-size: fit-content;
+  padding: 1px 10px;
+  border-radius: 999px;
+  font-size: var(--text-small);
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--text);
+}
+:is(.sensitivity-chip, .state-chip)[data-tone='good'] {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+:is(.sensitivity-chip, .state-chip)[data-tone='warn'] {
+  background: var(--warning-soft);
+  color: var(--warning-text);
+}
+:is(.sensitivity-chip, .state-chip)[data-tone='bad'] {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+.privacy-page .sec-control:has(.model-access) {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+.model-access {
+  min-inline-size: 7.5em;
+  justify-content: center;
+}
+
+/* Plugins page: each group of settings is one Fluent card (rows and sub-tabs are in surfaces.css, section 18). */
+.plugin-section {
+  display: grid;
+  gap: var(--space-4);
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--solid);
+}
+.plugin-section-header h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.plugin-subheading {
+  margin: var(--space-2) 0 0;
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+.resource-sublist {
+  margin: 6px 0 0;
+  padding-inline-start: 18px;
+  font-size: var(--text-small);
+}
+.status-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.connector-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+.token-created {
+  display: grid;
+  gap: var(--space-2);
+}
+
+/* Search quality (Knowledge › Index & search): even row spacing, the text wraps beside its control, a compact number field. */
+.retrieval-panel {
+  gap: 0;
+}
+.retrieval-panel .maint-head {
+  margin-block-end: var(--space-2);
+}
+.retrieval-panel .setting-row {
+  gap: var(--space-5);
+  padding-block: var(--space-3);
+  margin: 0;
+}
+.retrieval-panel .setting-row:last-of-type {
+  border-block-end: 0;
+}
+.retrieval-panel .setting-row > span {
+  flex: 1;
+  min-inline-size: 0;
+  line-height: 1.45;
+}
+.retrieval-panel .setting-row > input[type='number'] {
+  flex: none;
+  inline-size: 112px;
+  min-block-size: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius-control);
+  background: var(--solid);
+  color: var(--text);
+  font: inherit;
+  text-align: end;
+}
+
+/* Add model from a preset: one line above the form saying the key is all that is left. */
+.model-preset-note {
+  margin: 0 0 var(--space-3);
+  padding: 10px 14px;
+  border-radius: var(--radius-control, 10px);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  line-height: 1.5;
+}
+
+/* Set up sign-in (a built-in plugin's sign-in app): numbered steps with the redirect addresses to copy, then the form. */
+.signin-app-form {
+  display: grid;
+  gap: var(--space-3);
+}
+.signin-app-steps {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding-inline-start: 1.25rem;
+  line-height: 1.5;
+}
+.signin-app-uris {
+  display: grid;
+  gap: 4px;
+  margin-block-start: 4px;
+}
+.signin-app-form .dialog-actions {
+  justify-content: flex-end;
+}
+.signin-app-form .dialog-actions .destructive-action {
+  margin-inline-end: auto;
+}

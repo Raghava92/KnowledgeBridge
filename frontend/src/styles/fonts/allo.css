@@ -1,0 +1,8 @@
+/* Allo: self-hosted under the SIL Open Font License 1.1 (see assets/fonts/allo/OFL.txt). Loaded only when this font is chosen in Appearance. */
+@font-face {
+  font-family: 'KB Allo';
+  src: url('../../assets/fonts/allo/AlloVariableFriendly.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}

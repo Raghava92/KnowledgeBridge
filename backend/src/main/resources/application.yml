@@ -1,0 +1,115 @@
+spring:
+  application.name: knowledgebridge
+  config.import: optional:file:./config/local.properties,optional:file:./backend/config/local.properties
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  flyway.enabled: true
+  mail:
+    # Sign-in codes by e-mail need an SMTP server; without KB_SMTP_HOST and KB_SMTP_FROM e-mail codes stay unavailable.
+    host: ${KB_SMTP_HOST:}
+    port: ${KB_SMTP_PORT:587}
+    username: ${KB_SMTP_USER:}
+    password: ${KB_SMTP_PASSWORD:}
+    properties:
+      mail.smtp.auth: ${KB_SMTP_AUTH:true}
+      mail.smtp.starttls.enable: ${KB_SMTP_STARTTLS:true}
+      mail.smtp.connectiontimeout: 8000
+      mail.smtp.timeout: 10000
+      mail.smtp.writetimeout: 10000
+  servlet.multipart:
+    # Recordings may be large; documents keep their own 20 MB limit (IngestionService.MAX_BYTES).
+    max-file-size: 2048MB
+    max-request-size: 2100MB
+    file-size-threshold: 1MB
+server:
+  address: 127.0.0.1
+  port: 8080
+  servlet:
+    session:
+      timeout: 8h
+      cookie:
+        http-only: true
+        same-site: lax
+        # Set KB_COOKIE_SECURE=true when the app is served over https.
+        secure: ${KB_COOKIE_SECURE:false}
+kb:
+  media:
+    # Recordings: originals, local transcription engine (faster-whisper) and limits. See MediaProperties.
+    dir: ${KB_MEDIA_DIR:data/media}
+    keep-original: ${KB_MEDIA_KEEP_ORIGINAL:true}
+    max-bytes: ${KB_MEDIA_MAX_BYTES:2147483648}
+    max-seconds: ${KB_MEDIA_MAX_SECONDS:14400}
+    ffmpeg: ${KB_FFMPEG:ffmpeg}
+    ffprobe: ${KB_FFPROBE:ffprobe}
+    python: ${KB_MEDIA_PYTHON:}
+    worker: ${KB_MEDIA_WORKER:../tools/media/transcribe.py}
+    model: ${KB_WHISPER_MODEL:small}
+    device: ${KB_WHISPER_DEVICE:cpu}
+    language: ${KB_WHISPER_LANGUAGE:}
+  maintenance:
+    # Scheduled upkeep (Spring cron, six fields, server time zone); "-" = off. One server runs each job (job_locks lease).
+    # Example: re-index every Sunday 03:00 = "0 0 3 * * SUN"; duplicates every night 02:30 = "0 30 2 * * *".
+    reindex-cron: ${KB_REINDEX_CRON:-}
+    duplicates-cron: ${KB_DUPLICATES_CRON:-}
+    # report = only count exact copies; trash-exact = keep the oldest of each and move the rest to Trash (restorable).
+    duplicates-mode: ${KB_DUPLICATES_MODE:report}
+  mcp:
+    # KnowledgeBridge as an MCP server (streamable HTTP at /mcp). Off unless set to true.
+    server-enabled: ${KB_MCP_SERVER_ENABLED:false}
+  api:
+    # The public REST API for scripts and SDKs (/api/v1, personal access tokens). Off unless set to true.
+    enabled: ${KB_PUBLIC_API_ENABLED:false}
+  security:
+    # Server sessions only (no JWT). An administrator is signed out after this much inactivity and after this many hours in total; everyone else after the user hours.
+    admin-idle-minutes: ${KB_ADMIN_IDLE_MINUTES:30}
+    admin-session-hours: ${KB_ADMIN_SESSION_HOURS:8}
+    user-session-hours: ${KB_USER_SESSION_HOURS:24}
+    # Authenticator / SMS second factors. false = nobody is asked for a code (stored enrolments are kept); true = asked again.
+    second-factor-enabled: ${KB_SECOND_FACTOR_ENABLED:true}
+    # Settings › Security › Confirmations until an administrator chooses: false = not asked again before sensitive actions.
+    step-up-default: ${KB_STEP_UP_DEFAULT:false}
+    # Every sign-in needs an authenticator or SMS code after the first step. A person without one signs in only to set one up.
+    require-second-factor: ${KB_REQUIRE_SECOND_FACTOR:true}
+    # true = a person without a second factor may only set one up; false = they use the app and get an hourly reminder.
+    hold-until-enrolled: ${KB_HOLD_UNTIL_ENROLLED:false}
+    # Seconds after a 30 s step ends during which that step's code is still accepted (network delay). 0 = never.
+    totp-grace-seconds: ${KB_TOTP_GRACE_SECONDS:0}
+    # true = the second factor cannot be switched off for any sign-in method (people otherwise choose per method in Settings).
+    lock-second-factor: ${KB_LOCK_SECOND_FACTOR:false}
+  setup:
+    # Demo installations: "Replace the administrator" on the sign-in page (needs KB_SETUP_TOKEN). Keep false for companies.
+    admin-recovery: ${KB_SETUP_RECOVERY:false}
+  groups:
+    # Host script that creates/removes a group's GBrain source and token. Empty = group creation is unavailable.
+    script: ${KB_GROUPS_SCRIPT:}
+    runner: ${KB_GROUPS_RUNNER:wsl}
+    distro: ${KB_GROUPS_DISTRO:Ubuntu-26.04}
+    # runner=http (containers): the GBrain container's private group-admin endpoint and its admin token file.
+    url: ${KB_GROUPS_URL:}
+    token-file: ${KB_GROUPS_TOKEN_FILE:/shared/gbrain/admin.token}
+  gbrain:
+    url: ${GBRAIN_URL:http://127.0.0.1:3131/mcp}
+    tokens:
+      kb-all: ${GBRAIN_TOKEN:}
+      kb-eng: ${GBRAIN_TOKEN_KB_ENG:}
+  openrouter:
+    base-url: https://openrouter.ai/api/v1
+    api-key: ${OPENROUTER_API_KEY:}
+    chat-model: ${KB_CHAT_MODEL:}
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health      # nothing else (no env, beans, metrics, heapdump) is reachable
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true        # /actuator/health/liveness and /readiness
+  health:
+    diskspace:
+      enabled: true
+    mail:
+      enabled: false      # a missing SMTP server must not turn the whole service DOWN

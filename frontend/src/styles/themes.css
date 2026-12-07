@@ -1,0 +1,1825 @@
+/*
+ * The two themes (data-theme on <html>): microsoft-light and microsoft-dark, built on Windows 11 WinUI 3 Mica (the
+ * calm tonal base) and Acrylic (high-opacity flyouts, so text behind a menu never shows through). Accents are
+ * monochrome: black on light, white on dark. Motion uses Material 3 Expressive springs on transform and opacity only.
+ * Performance rules kept here:
+ *  1. backdrop-filter only on transient floating surfaces: menus and popovers, the expanded sidebar panel, dialogs.
+ *  2. Never on the page, lists, scroll containers, cards, buttons or switches.
+ *  3. Only transform and opacity animate (colours may transition briefly).
+ *  4. No permanent will-change anywhere.
+ *  5. The Mica tonal gradient sits on one fixed, contained layer that is never repainted.
+ */
+
+/* ---------- Theme 1: Light (WinUI 3 Mica, pure black accent) ---------- */
+:root,
+:root[data-theme='microsoft-light'] {
+  --bg-mica-base: #f6f6f6;
+  --bg-mica-ambient-blur:
+    radial-gradient(ellipse 68% 58% at 12% 10%, rgba(255, 255, 255, 0.98) 0%, transparent 70%),
+    radial-gradient(ellipse 64% 55% at 88% 12%, rgba(242, 242, 242, 0.85) 0%, transparent 68%),
+    radial-gradient(ellipse 70% 60% at 84% 90%, rgba(247, 247, 247, 0.9) 0%, transparent 72%),
+    radial-gradient(ellipse 60% 52% at 15% 88%, rgba(238, 238, 238, 0.78) 0%, transparent 70%),
+    linear-gradient(155deg, #fbfbfb 0%, #f6f6f6 52%, #f2f2f2 100%);
+  --surface-sidebar-rail: rgba(252, 252, 252, 0.84);
+  --surface-card: #ffffff;
+  --surface-card-subtle: #f7f7f7;
+  --surface-card-hover: rgba(255, 255, 255, 0.9);
+  --surface-card-secondary: #f7f7f7;
+  --surface-input: rgba(255, 255, 255, 0.92);
+  --surface-composer: #ffffff;
+  --surface-flyout-acrylic: rgba(255, 255, 255, 0.95);
+  --flyout-blur: blur(22px) saturate(140%);
+  --control-bg: rgba(255, 255, 255, 0.88);
+  --control-bg-hover: #ffffff;
+  --control-bg-active: rgba(236, 236, 236, 0.92);
+  --border-card: rgba(24, 24, 27, 0.075);
+  --border-input: rgba(0, 0, 0, 0.14);
+  --border-control: rgba(0, 0, 0, 0.11);
+  --border-control-bottom: rgba(0, 0, 0, 0.22);
+  --border-control-top: var(--border-control);
+  --specular-top: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --divider: rgba(0, 0, 0, 0.08);
+  --hover-fill: rgba(0, 0, 0, 0.07);
+  --accent-primary: #111111;
+  --accent-primary-hover: #262a32;
+  --accent-primary-active: #000000;
+  --accent-on-primary: #ffffff;
+  --text-primary: #111111;
+  --text-secondary: #4d4d4d;
+  --text-muted: #737373;
+  --shadow-card: 0 2px 12px rgba(24, 24, 27, 0.04), 0 1px 2px rgba(24, 24, 27, 0.03);
+  --shadow-composer: 0 12px 32px rgba(0, 0, 0, 0.08), 0 2px 6px rgba(0, 0, 0, 0.05);
+  --shadow-flyout: 0 16px 40px rgba(0, 0, 0, 0.14), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --danger-text: #c42b1c;
+  --danger-bg-hover: rgba(180, 35, 24, 0.08);
+  --danger-border: rgba(180, 35, 24, 0.22);
+  --success-text: #107c10;
+  --switch-off-bg: rgba(0, 0, 0, 0.05);
+  --switch-off-border: rgba(0, 0, 0, 0.34);
+  --switch-off-inset: inset 0 1px 2px rgba(0, 0, 0, 0.07);
+  --switch-off-thumb: #474d57;
+  --beam-1: #267bd2;
+  --beam-2: #9455d6;
+  --beam-3: #db588b;
+  --solid-fallback: #f6f6f6;
+}
+
+/* ---------- Theme 2: Dark (neutral charcoal Mica, stepped luminance, top rim light) ---------- */
+:root[data-theme='microsoft-dark'] {
+  --bg-mica-base: #191919;
+  --bg-mica-ambient-blur:
+    radial-gradient(
+      ellipse 65% 55% at 12% 10%,
+      rgba(64, 64, 64, 0.34) 0%,
+      rgba(44, 44, 44, 0.14) 44%,
+      transparent 72%
+    ),
+    radial-gradient(ellipse 62% 54% at 88% 12%, rgba(56, 56, 56, 0.26) 0%, transparent 70%),
+    radial-gradient(ellipse 70% 60% at 85% 90%, rgba(52, 52, 52, 0.3) 0%, transparent 74%),
+    linear-gradient(145deg, #1e1e1e 0%, #1a1a1a 52%, #171717 100%);
+  --surface-sidebar-rail: rgba(28, 28, 28, 0.84);
+  --surface-card: rgba(36, 36, 36, 0.88);
+  --surface-card-hover: rgba(44, 44, 44, 0.92);
+  --border-card-hover: rgba(255, 255, 255, 0.12);
+  --surface-card-secondary: rgba(42, 42, 42, 0.88);
+  --surface-input: rgba(44, 44, 44, 0.92);
+  --surface-composer: rgba(36, 36, 36, 0.94);
+  --surface-flyout-acrylic: rgba(44, 44, 44, 0.96);
+  --flyout-blur: blur(22px) saturate(130%);
+  --control-bg: rgba(50, 50, 50, 0.92);
+  --control-bg-hover: rgba(62, 62, 62, 0.96);
+  --control-bg-active: rgba(40, 40, 40, 0.96);
+  --border-card: rgba(255, 255, 255, 0.065);
+  --border-input: rgba(255, 255, 255, 0.1);
+  --border-control: rgba(255, 255, 255, 0.09);
+  --border-control-top: rgba(255, 255, 255, 0.14);
+  --border-control-bottom: var(--border-control);
+  --specular-top: 0 0 0 0 transparent;
+  --divider: rgba(255, 255, 255, 0.09);
+  --hover-fill: rgba(255, 255, 255, 0.09);
+  --accent-primary: #f5f5f5;
+  --accent-primary-hover: #ffffff;
+  --accent-primary-active: #d4d4d4;
+  --accent-on-primary: #111111;
+  --text-primary: #f2f2f2;
+  --text-secondary: #c8c8c8;
+  --text-muted: #a6a6a6;
+  --shadow-card: 0 4px 20px rgba(0, 0, 0, 0.22);
+  --shadow-composer: 0 8px 28px rgba(0, 0, 0, 0.28);
+  --shadow-flyout: 0 14px 36px rgba(0, 0, 0, 0.5);
+  --danger-text: #ff99a4;
+  --danger-bg-hover: rgba(249, 112, 102, 0.12);
+  --danger-border: rgba(249, 112, 102, 0.28);
+  --success-text: #6ccb5f;
+  --switch-off-bg: rgba(255, 255, 255, 0.06);
+  --switch-off-border: rgba(255, 255, 255, 0.38);
+  --switch-off-inset: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  --switch-off-thumb: #d4d4d4;
+  --beam-1: #68c8ef;
+  --beam-2: #b99afa;
+  --beam-3: #f49fca;
+  --solid-fallback: #1e1e1e;
+}
+
+/* Higher text contrast: stronger text and edges in both themes. */
+:root:root[data-contrast='high'] {
+  --text-primary: #000000;
+  --text-secondary: #262b33;
+  --text-muted: #3a414d;
+  --border-card: rgba(0, 0, 0, 0.24);
+  --border-input: rgba(0, 0, 0, 0.42);
+  --border-control: rgba(0, 0, 0, 0.34);
+  --divider: rgba(0, 0, 0, 0.22);
+}
+:root:root[data-contrast='high'][data-theme='microsoft-dark'] {
+  --text-primary: #ffffff;
+  --text-secondary: #e3e6ec;
+  --text-muted: #c6cad3;
+  --border-card: rgba(255, 255, 255, 0.28);
+  --border-input: rgba(255, 255, 255, 0.44);
+  --border-control: rgba(255, 255, 255, 0.36);
+  --divider: rgba(255, 255, 255, 0.24);
+}
+
+/* ---------- Motion tokens (names kept for the rules that use them) ----------
+   No springs and no overshoot: every curve is a plain ease-out and every duration is short. */
+:root {
+  --m3-spring-fast-spatial: cubic-bezier(0.2, 0, 0, 1);
+  --m3-spring-fast-spatial-fallback: cubic-bezier(0.2, 0, 0, 1);
+  --m3-duration-fast-spatial: 120ms;
+  --m3-spring-default-spatial: cubic-bezier(0.2, 0, 0, 1);
+  --m3-duration-default-spatial: 150ms;
+  --m3-spring-slow-spatial: cubic-bezier(0.2, 0, 0, 1);
+  --m3-duration-slow-spatial: 180ms;
+  --m3-spring-fast-effects: cubic-bezier(0.2, 0, 0, 1);
+  --m3-duration-fast-effects: 90ms;
+  --m3-spring-default-effects: cubic-bezier(0.2, 0, 0, 1);
+  --m3-duration-default-effects: 120ms;
+}
+
+/* The app's own variables, mapped from the theme tokens (one place, both themes). */
+:root:root {
+  --background: var(--bg-mica-base);
+  --surface: transparent;
+  --solid: var(--surface-card);
+  --card: var(--surface-card);
+  --inset: var(--surface-card-secondary);
+  --bubble: var(--surface-card-secondary);
+  --field: var(--surface-input);
+  --popover: var(--surface-flyout-acrylic);
+  --ctl-fill: var(--control-bg);
+  --ctl-hover: var(--control-bg-hover);
+  --ctl-edge: var(--border-control);
+  --row-hover: var(--hover-fill);
+  --selection-fill: var(--surface-card-secondary);
+  --line: var(--divider);
+  --hair2: var(--divider);
+  --edge: var(--border-card);
+  --edge-strong: var(--border-control);
+  --text: var(--text-primary);
+  --muted: var(--text-secondary);
+  --subtle: var(--text-muted);
+  --accent: var(--accent-primary);
+  --on-accent: var(--accent-on-primary);
+  --primary-fill: var(--accent-primary);
+  --primary-text: var(--accent-on-primary);
+  --accent-soft: color-mix(in srgb, var(--accent-primary) 8%, transparent);
+  --accent-text: var(--text-primary);
+  --field-surface: var(--surface-input);
+  --field-outline: var(--border-input);
+  --control-surface: var(--control-bg);
+}
+
+/* ---------- Rule 5: one fixed Mica layer behind the app ---------- */
+:root body {
+  background-color: var(--bg-mica-base);
+  color: var(--text-primary);
+}
+:root body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  contain: strict;
+  background-color: var(--bg-mica-base);
+  background-image: var(--bg-mica-ambient-blur);
+}
+
+/* ---------- Layers: content layer (no blur), rail, transparent inner frames (no inner square) ---------- */
+:root:root .workspace {
+  background: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root:root :is(.content-canvas, .content-canvas > main, .settings-content) {
+  background: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+:root:root .workspace > .sidebar.surface {
+  background: var(--surface-sidebar-rail);
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Cards: solid, elevated a step above the content layer, rounded. */
+:root:root
+  :is(
+    .surface:not(.sidebar),
+    .integration-card,
+    .folder-tile,
+    .answer-card,
+    .models-page .managed-models > li,
+    .productivity-card,
+    .management-panel
+  ) {
+  background: var(--surface-card);
+  border: 1px solid var(--border-card);
+  border-radius: 14px;
+  box-shadow: var(--specular-top), var(--shadow-card);
+}
+:root:root .management-panel :is(.empty-list, table, thead, tbody, tr) {
+  background: transparent;
+}
+:root:root .empty-list {
+  border-radius: 12px;
+}
+:root:root .navigation a[aria-current='page'] {
+  background: var(--control-bg);
+  color: var(--text-primary);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-control);
+  border-top-color: var(--border-control-top);
+  border-bottom-color: var(--border-control-bottom);
+}
+:root:root .navigation a[aria-current='page']::before {
+  display: none;
+}
+:root:root .turn-question {
+  box-shadow: inset 0 0 0 999px var(--surface-card-secondary);
+  border-color: transparent;
+}
+
+/* ---------- Buttons ---------- */
+:root:root .button {
+  transition:
+    transform var(--m3-duration-fast-spatial) var(--m3-spring-fast-spatial),
+    background-color var(--m3-duration-fast-effects) var(--m3-spring-fast-effects),
+    color var(--m3-duration-fast-effects) var(--m3-spring-fast-effects);
+}
+:root:root .button:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+:root:root .button:not(:disabled):active {
+  transform: scale(0.95);
+  transition-duration: 100ms;
+  transition-timing-function: ease-out;
+}
+:root:root .button:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+/* Primary: monochrome pill. */
+:root:root .button-primary {
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+  border: 1px solid var(--accent-primary);
+  font-weight: 600;
+}
+:root:root .button-primary:not(:disabled):hover {
+  background: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
+}
+:root:root .button-primary:not(:disabled):active {
+  background: var(--accent-primary-active);
+}
+:root:root .button-primary svg {
+  color: currentColor;
+}
+/* Secondary: WinUI 3 elevated control with a directional bevel edge. */
+:root:root .button-secondary {
+  background: var(--control-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-control);
+  border-top-color: var(--border-control-top);
+  border-bottom-color: var(--border-control-bottom);
+  box-shadow: var(--shadow-card);
+}
+:root:root .button-secondary:not(:disabled):hover {
+  background: var(--control-bg-hover);
+}
+:root:root .button-secondary:not(:disabled):active {
+  background: var(--control-bg-active);
+}
+/* Ghost (toolbar icons): readable at rest, a visible surface on hover. */
+:root:root .button-ghost:not(.switch-control) {
+  color: var(--text-primary);
+}
+:root:root .button-ghost:not(.switch-control):not(:disabled):hover {
+  background: var(--control-bg-hover);
+}
+/* Destructive. */
+:root:root :is(.button-danger, .button.is-trash, .destructive-action) {
+  color: var(--danger-text);
+}
+:root:root :is(.button-secondary.is-trash, .button-danger) {
+  border-color: var(--danger-border);
+  background: var(--control-bg);
+}
+:root:root :is(.button-danger, .button.is-trash, .destructive-action):not(:disabled):hover {
+  background: var(--danger-bg-hover);
+}
+
+/* ---------- Chat composer: elevated bar; the beam-coloured glow (menus.css) shows on focus and fades on typing ---------- */
+:root:root .query-composer {
+  background: var(--surface-composer);
+  border: 1px solid var(--border-input);
+  box-shadow: var(--specular-top), var(--shadow-composer);
+}
+:root:root .query-composer:focus-within {
+  border-color: color-mix(in srgb, var(--beam-2) 45%, var(--border-input));
+}
+:root:root .query-composer::after {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--beam-2) 55%, transparent),
+    0 0 0 4px color-mix(in srgb, var(--beam-2) 12%, transparent),
+    -12px 0 30px -12px color-mix(in srgb, var(--beam-1) 65%, transparent),
+    12px 0 30px -12px color-mix(in srgb, var(--beam-3) 65%, transparent);
+}
+
+/* ---------- Flyouts: high-opacity Acrylic with a springy pop from the trigger corner ---------- */
+:root:root
+  :is(
+    .select-options,
+    .overflow-menu-list,
+    .query-menu-panel,
+    .scope-menu,
+    .slash-menu,
+    .file-chooser-menu,
+    .export-options
+  ) {
+  background: var(--surface-flyout-acrylic);
+  -webkit-backdrop-filter: var(--flyout-blur);
+  backdrop-filter: var(--flyout-blur);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-flyout);
+  border-radius: 14px;
+  transform-origin: top right;
+}
+:root:root .file-chooser-menu {
+  transform-origin: top center;
+}
+@keyframes m3-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Dialogs: Acrylic, springing up into place. */
+:root:root .app-dialog {
+  background: var(--surface-flyout-acrylic);
+  -webkit-backdrop-filter: var(--flyout-blur);
+  backdrop-filter: var(--flyout-blur);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-flyout);
+}
+:root:root
+  :is(.app-dialog .dialog-heading, .thinking-panel header)
+  .button[aria-label^='Close']:not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--text-primary) 15%, transparent);
+  color: var(--text-primary);
+}
+
+/* ---------- Left sidebar: docked 56px rail; expanding pops up a 260px Acrylic panel ---------- */
+@media (min-width: 801px) {
+  :root:root .workspace,
+  :root:root .workspace[data-sidebar] {
+    grid-template-columns: 56px minmax(0, 1fr);
+  }
+  :root:root .workspace > .content-canvas {
+    grid-column: 2;
+    grid-row: 1;
+  }
+}
+:root:root .workspace > .sidebar[data-peek] {
+  position: fixed;
+  inset-block: 10px;
+  inset-inline-start: 10px;
+  inset-inline-end: auto;
+  inline-size: min(16.5rem, calc(100dvw - 20px));
+  block-size: calc(100dvh - 20px);
+  max-block-size: none;
+  overflow: hidden;
+  z-index: 60;
+  border-radius: 16px;
+  background: var(--surface-flyout-acrylic);
+  -webkit-backdrop-filter: var(--flyout-blur);
+  backdrop-filter: var(--flyout-blur);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-flyout);
+  transform-origin: left center;
+}
+:root:root .workspace > .sidebar[data-peek] .sidebar-footer {
+  margin-block-start: auto;
+}
+
+/* ---------- Theme switch: full sun or crescent moon with stars, spun in on change ---------- */
+:root:root .theme-switch-icon {
+  display: grid;
+  place-items: center;
+  animation: theme-fade 120ms ease-out both;
+}
+@keyframes theme-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* ---------- AI model cards: switch and menu top right; compact test button ---------- */
+:root:root .models-page .mdl-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+:root:root .models-page .mdl-title > strong {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+:root:root .models-page .mdl-title .mdl-enable {
+  margin-inline-start: auto;
+}
+:root:root .models-page .managed-model-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+:root:root .models-page .mdl-test {
+  white-space: nowrap;
+  min-block-size: 32px;
+  padding: 4px 12px;
+  font-size: 0.8125rem;
+}
+
+/* ---------- Plugins: status as a calm dot and label; name and icon live in the configure dialog ---------- */
+:root:root .status-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 8px;
+  border-radius: 999px;
+  background: var(--surface-card-secondary);
+  border: 1px solid var(--border-card);
+  box-shadow: none;
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+}
+:root:root .status-chip::before {
+  content: '';
+  inline-size: 6px;
+  block-size: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.6;
+}
+:root:root .status-chip[data-state='connected'] {
+  color: var(--success-text);
+}
+:root:root
+  .status-chip:is([data-state='connected'], [data-state='syncing'], [data-state='error'])::before {
+  opacity: 1;
+}
+:root:root .status-chip[data-state='syncing'] {
+  color: var(--text-primary);
+}
+:root:root .status-chip[data-state='error'] {
+  color: var(--danger-text);
+  border-color: var(--danger-border);
+}
+:root:root .plugin-look {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* ---------- Crisp text and icons ---------- */
+html {
+  font-family:
+    'Inter Variable',
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  font-optical-sizing: auto;
+}
+body {
+  font-optical-sizing: auto;
+}
+svg[aria-hidden='true'] {
+  display: block;
+  flex-shrink: 0;
+  shape-rendering: geometricPrecision;
+}
+
+/* Isolated panels and long lists keep their layout and style work to themselves. */
+:root
+  :is(.integration-card, .models-page .managed-models > li, .folder-grid-item, .productivity-card) {
+  contain: layout style;
+}
+:root :is(.history-list, .saved-list) > li {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+
+/* Decorative loops play a few times, then rest. */
+:root .attention-dot {
+  animation-iteration-count: 3;
+}
+
+/* ---------- Accessibility fallbacks ---------- */
+@media (prefers-reduced-transparency: reduce) {
+  :root:root {
+    --surface-sidebar-rail: var(--solid-fallback);
+    --surface-card: var(--solid-fallback);
+    --surface-flyout-acrylic: var(--surface-card);
+  }
+  :root:root
+    :is(
+      .workspace > .sidebar,
+      .select-options,
+      .overflow-menu-list,
+      .query-menu-panel,
+      .search-options-menu,
+      .scope-menu,
+      .slash-menu,
+      .file-chooser-menu,
+      .export-options,
+      .app-dialog
+    ) {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --m3-duration-fast-spatial: 0ms;
+    --m3-duration-default-spatial: 0ms;
+    --m3-duration-slow-spatial: 0ms;
+    --m3-duration-fast-effects: 0ms;
+    --m3-duration-default-effects: 0ms;
+  }
+  :root:root .button:not(:disabled):is(:hover, :active) {
+    transform: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:root {
+    --surface-flyout-acrylic: var(--surface-card);
+  }
+}
+@media (forced-colors: active) {
+  :root:root .status-chip::before {
+    background: CanvasText;
+  }
+}
+
+/* ---------- Fields: a clear input surface inside cards (the chat box keeps its own) ---------- */
+:root:root
+  :is(
+    input[type='text'],
+    input[type='search'],
+    input[type='email'],
+    input[type='number'],
+    input[type='password'],
+    input[type='url'],
+    input:not([type]),
+    select,
+    textarea,
+    .select-trigger
+  ):not(.query-composer *) {
+  background: var(--surface-input);
+  border: 1px solid var(--border-input);
+  color: var(--text-primary);
+}
+:root:root[data-theme='microsoft-dark'] :is(.button-secondary, .select-trigger) {
+  border-top-color: var(--border-control-top);
+}
+:root:root :is(input, textarea)::placeholder {
+  color: var(--text-muted);
+}
+
+/* ---------- Hover fills that read clearly in both themes ---------- */
+:root:root
+  :is(
+    .navigation a,
+    .sidebar .button-ghost,
+    .settings-categories .button,
+    [role='menuitem'],
+    [role='option'],
+    [role='tab']
+  ):not([aria-current='page']):not([aria-selected='true']):hover {
+  background: var(--hover-fill);
+}
+:root:root :is(.integration-card, .folder-tile):hover {
+  background: var(--surface-card-hover);
+}
+
+/* ---------- Tabs and side panel items: no lift on hover; the spring plays on click only ---------- */
+:root:root
+  :is(
+    [role='tab'],
+    .navigation a,
+    .sidebar .button,
+    .settings-categories .button,
+    .pivot-tabs .button
+  ):not(:disabled):hover {
+  transform: none;
+}
+
+/* ---------- Chat box controls (Options, tone, AI or Search): quiet Fluent subtle buttons ---------- */
+:root:root
+  .query-composer
+  :is(
+    .button-secondary,
+    .button-ghost,
+    .search-options-trigger,
+    .query-menu-trigger,
+    .select-trigger
+  ) {
+  background: transparent;
+  border: 1px solid transparent;
+  box-shadow: none;
+  color: var(--text-secondary);
+  border-radius: 8px;
+}
+:root:root
+  .query-composer
+  :is(.button-secondary, .button-ghost, .search-options-trigger, .select-trigger):not(
+    .query-menu-trigger
+  ):not(:disabled):hover {
+  background: var(--hover-fill);
+  color: var(--text-primary);
+  transform: none;
+}
+
+:root:root .query-composer .query-menu-trigger {
+  gap: 5px;
+  min-height: 32px;
+  min-width: 0;
+  padding: 4px 8px;
+  border: 0;
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  background: transparent;
+}
+.query-menu-trigger > svg:first-child {
+  width: 16px;
+  height: 16px;
+}
+.query-menu-trigger > svg:last-child {
+  width: 12px;
+  height: 12px;
+}
+:root[data-color-mode='light'] {
+  --query-trigger-fill: #e1e9ee;
+}
+:root[data-theme='blur-light'] {
+  --query-trigger-fill: rgb(97 147 172 / 0.2);
+}
+
+/* ---------- Settings header: no painted block behind the tabs ---------- */
+:root:root .settings-navigation {
+  background: transparent;
+}
+
+/* ---------- Knowledge tables: inner padding, centred actions, pager on the right ---------- */
+:root:root .management-panel {
+  padding: 20px 24px;
+}
+:root:root .knowledge-table :is(th:last-child, td:last-child) {
+  text-align: center;
+}
+:root:root .knowledge-table td:last-child > * {
+  display: inline-flex;
+  justify-content: center;
+}
+:root:root .pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px 16px;
+}
+
+/* ---------- Notifications: spring in from the corner, fade out ---------- */
+:root:root .pal-toast {
+  background: var(--surface-flyout-acrylic);
+  -webkit-backdrop-filter: var(--flyout-blur);
+  backdrop-filter: var(--flyout-blur);
+  border: 1px solid var(--border-card);
+  box-shadow: var(--specular-top), var(--shadow-flyout);
+  transform-origin: bottom right;
+  animation: toast-in 160ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+:root:root .pal-toast[data-leaving] {
+  animation: toast-out 120ms ease-in forwards;
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+}
+@keyframes toast-out {
+  to {
+    opacity: 0;
+    transform: translate3d(12px, 0, 0);
+  }
+}
+
+/* ---------- Plugins: switching one never moves the others ---------- */
+:root:root .switch-control.button:not(:disabled):is(:hover, :active) {
+  transform: none;
+}
+:root:root .plugin-card-actions {
+  min-block-size: 36px;
+  align-items: center;
+}
+
+/* Options popover rows: one soft fill on hover and focus; a ring only for keyboard focus. */
+:root:root .query-options button {
+  box-shadow: none;
+  border: 0;
+}
+:root:root .query-options button:is(:hover, :focus-visible):not(:disabled) {
+  background: rgba(0, 0, 0, 0.045);
+}
+:root:root[data-theme='microsoft-dark']
+  .query-options
+  button:is(:hover, :focus-visible):not(:disabled) {
+  background: rgba(255, 255, 255, 0.06);
+}
+:root:root .query-options button:focus:not(:focus-visible) {
+  outline-color: transparent;
+}
+:root:root .query-options button:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+
+/* ---------- Click spring on tabs and side panel items (no hover lift) ---------- */
+:root:root
+  :is(
+    [role='tab'],
+    .navigation a,
+    .sidebar .button,
+    .settings-categories .button,
+    .pivot-tabs .button
+  ) {
+  transition:
+    transform var(--m3-duration-fast-spatial) var(--m3-spring-fast-spatial),
+    background-color var(--m3-duration-fast-effects) var(--m3-spring-fast-effects),
+    color var(--m3-duration-fast-effects) ease;
+}
+:root:root
+  :is(
+    [role='tab'],
+    .navigation a,
+    .sidebar .button,
+    .settings-categories .button,
+    .pivot-tabs .button
+  ):not(:disabled):active {
+  transform: scale(0.95);
+  transition-duration: 100ms;
+  transition-timing-function: ease-out;
+}
+
+/* ---------- Dark: silky edges, no bevel lines on cards, folders, answers or the chat box ---------- */
+:root:root[data-theme='microsoft-dark']
+  :is(
+    .surface:not(.sidebar),
+    .integration-card,
+    .folder-tile,
+    .answer-card,
+    .models-page .managed-models > li,
+    .productivity-card,
+    .management-panel,
+    .query-composer
+  ) {
+  border-top-color: var(--border-card);
+}
+:root:root[data-theme='microsoft-dark'] :is(.integration-card, .folder-tile):hover {
+  border-color: var(--border-card-hover);
+}
+
+/* ---------- Thinking steps: an opaque floating drawer with a dotted timeline ---------- */
+:root:root .thinking-panel::backdrop {
+  background: rgba(0, 0, 0, 0.18);
+}
+:root:root .thinking-panel {
+  position: fixed;
+  inset-block: 12px;
+  inset-inline: auto 12px;
+  z-index: 60;
+  inline-size: 380px;
+  max-inline-size: calc(100vw - 24px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 20px;
+  margin: 0;
+  padding: 0;
+  block-size: calc(100dvh - 24px);
+  max-block-size: none;
+  background: #fdfcfa;
+  border: 1px solid rgba(24, 24, 27, 0.08);
+  box-shadow: 0 16px 48px rgba(24, 24, 27, 0.12);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root:root[data-theme='microsoft-dark'] .thinking-panel {
+  background: #202020;
+  border-color: rgba(255, 255, 255, 0.08);
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.55);
+}
+:root:root .thinking-panel:not([open]) {
+  display: none;
+}
+:root:root .thinking-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 16px 8px 20px;
+  border: 0;
+  background: transparent;
+}
+:root:root .thinking-panel header h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 500;
+}
+:root:root .thinking-panel header .button {
+  inline-size: 32px;
+  block-size: 32px;
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  padding: 0;
+  border-radius: 999px;
+  border: 0;
+  box-shadow: none;
+  background: var(--hover-fill);
+}
+:root:root .thinking-panel header .button:hover {
+  background: color-mix(in srgb, var(--text-primary) 12%, transparent);
+}
+:root:root .thinking-steps {
+  margin: 0;
+  padding: 8px 20px 24px;
+  list-style: none;
+  overflow-y: auto;
+  display: grid;
+  gap: 18px;
+}
+:root:root .thinking-steps > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  font-size: 13.5px;
+  font-weight: 400;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+:root {
+  --timeline-line: rgba(0, 0, 0, 0.24);
+  --timeline-node: rgba(0, 0, 0, 0.36);
+}
+:root[data-theme='microsoft-dark'] {
+  --timeline-line: rgba(255, 255, 255, 0.28);
+  --timeline-node: rgba(255, 255, 255, 0.42);
+}
+
+:root:root .thinking-steps > li:not(:last-child)::after {
+  content: '';
+  position: absolute;
+  inset-block: 19px -21px;
+  inset-inline-start: 9px;
+  inline-size: 0;
+  border-inline-start: 1px solid var(--timeline-line);
+}
+:root:root .thinking-step-mark {
+  display: grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  color: var(--text-primary);
+}
+:root:root .thinking-step-mark svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+:root:root .thinking-step-ring {
+  display: block;
+  box-sizing: border-box;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--timeline-node);
+}
+:root:root .thinking-trace {
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--surface-card);
+  border: 1px solid var(--border-card);
+  transition: transform var(--m3-duration-fast-spatial) var(--m3-spring-fast-spatial);
+}
+:root:root .thinking-trace:hover {
+  transform: translateY(-1px);
+}
+
+/* ---------- Lighter type: no faux bold; 400 body, 500 labels and titles, 600 page headings ---------- */
+html,
+body {
+  font-synthesis: none;
+}
+:root:root :is(p, td, li, input, textarea, select, small, blockquote, .muted, .source-meta) {
+  font-weight: 400;
+}
+:root:root
+  :is(
+    b,
+    strong,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6,
+    th,
+    label,
+    button,
+    .button,
+    [role='tab'],
+    .navigation a,
+    .folder-tile strong,
+    .answer-md strong
+  ) {
+  font-weight: 500;
+}
+:root:root h1 {
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+:root:root
+  :is([class*='kicker'], [class*='eyebrow'], .pal-toast-tag, .answer-label, .citations-label) {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+/* ---------- Expressive spring tokens ---------- */
+:root {
+  --spring-jiggle: cubic-bezier(0.2, 0, 0, 1);
+  --spring-jiggle-fallback: cubic-bezier(0.2, 0, 0, 1);
+  --spring-snappy: cubic-bezier(0.2, 0, 0, 1);
+  --spring-effects: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Buttons: lift on hover, squish on press, bounce back on release. */
+:root:root .button {
+  transition:
+    transform 200ms var(--m3-spring-default-spatial),
+    background-color 120ms var(--spring-effects),
+    border-color 150ms var(--spring-effects),
+    color 150ms var(--spring-effects);
+}
+:root:root .button:not(:disabled):active {
+  transform: scale(0.94);
+  transition-duration: 100ms;
+}
+:root:root
+  :is(
+    [role='tab'],
+    .navigation a,
+    .sidebar .button,
+    .settings-categories .button,
+    .pivot-tabs .button
+  ) {
+  transition:
+    transform 200ms var(--m3-spring-default-spatial),
+    background-color 120ms var(--spring-effects),
+    color 120ms var(--spring-effects);
+}
+
+/* Shared switch track and thumb. */
+:root {
+  --sw-off: rgba(0, 0, 0, 0.16);
+  --sw-off-inset: inset 0 1.5px 3px rgba(0, 0, 0, 0.14);
+}
+:root[data-theme='microsoft-dark'] {
+  --sw-off: rgba(255, 255, 255, 0.18);
+  --sw-off-inset: inset 0 1.5px 3px rgba(0, 0, 0, 0.38);
+}
+:root:root :is(.switch-track, .search-options-switch) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  cursor: pointer;
+  inline-size: 36px;
+  block-size: 20px;
+  padding: 2px;
+  border: none;
+  border-radius: 999px;
+  background: var(--sw-off);
+  box-shadow: var(--sw-off-inset);
+}
+:root:root :is(.switch-track, .search-options-switch) > span {
+  position: absolute;
+  inset-block-start: 2px;
+  inset-inline-start: 2px;
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 999px;
+  background-color: #ffffff;
+  box-shadow: none;
+  transform: translateX(0);
+  transition: transform 160ms var(--m3-spring-default-spatial);
+}
+:root:root
+  :is(.switch-control, .query-options button)[aria-checked='true']
+  :is(.switch-track, .search-options-switch) {
+  background: #22c55e;
+  box-shadow: inset 0 1.5px 3px rgba(0, 0, 0, 0.15);
+}
+:root:root
+  :is(.switch-control, .query-options button)[aria-checked='true']
+  :is(.switch-track, .search-options-switch)
+  > span {
+  transform: translateX(16px);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root :is(.switch-track, .search-options-switch) > span {
+    transition: none;
+  }
+  :root:root
+    :is(.switch-control, .query-options button)[aria-checked='true']
+    :is(.switch-track, .search-options-switch)
+    > span {
+    transform: translateX(16px);
+  }
+  :root:root .button:not(:disabled):is(:hover, :active) {
+    transform: none;
+  }
+}
+
+/* ---------- Light mode: neutral fills only (no blue-grey on hover, selection or previews) ---------- */
+:root:root[data-theme='microsoft-light'] {
+  --selection-fill: rgba(0, 0, 0, 0.065);
+  --accent-soft: rgba(0, 0, 0, 0.05);
+  --inset: #f7f7f7;
+  --bubble: #f7f7f7;
+  --row-hover: rgba(0, 0, 0, 0.05);
+  --hover-fill: rgba(0, 0, 0, 0.05);
+}
+:root:root[data-theme='microsoft-light']
+  :is(.select-option, [role='option'], [role='menuitem'], [role='menuitemradio'], .menu-row):is(
+    :hover,
+    :focus-visible,
+    [aria-selected='true'],
+    [data-active='true'],
+    [data-highlighted]
+  ) {
+  background: rgba(0, 0, 0, 0.05);
+}
+:root:root[data-theme='microsoft-light']
+  :is(.navigation a[aria-current='page'], .sidebar .button[aria-current='page']) {
+  background: rgba(0, 0, 0, 0.065);
+  border-color: transparent;
+  box-shadow: none;
+}
+:root:root[data-theme='microsoft-light'] :is(.look-preview, .turn-question, .preview-box) {
+  background: #f7f7f7;
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  box-shadow: none;
+}
+
+/* ---------- Tone menu: Fluent list with a quiet selected row ---------- */
+:root:root .query-menu-panel {
+  padding: 4px;
+  min-inline-size: 220px;
+}
+:root:root .query-menu-panel :is([role='menuitemradio'], [role='option'], button) {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 36px;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--text-primary);
+  font-weight: 400;
+  text-align: start;
+  box-shadow: none;
+}
+:root:root .query-menu-panel :is([role='menuitemradio'], [role='option'], button):hover {
+  background: var(--hover-fill);
+}
+:root:root .query-menu-panel :is([aria-checked='true'], [aria-selected='true']) {
+  background: var(--hover-fill);
+  font-weight: 500;
+}
+
+/* ---------- Number fields: one rounded field, no box inside a box ---------- */
+:root:root .number-field {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid var(--border-input);
+  border-radius: 8px;
+  background: var(--surface-input);
+  overflow: hidden;
+}
+:root:root .number-field:focus-within {
+  border-color: var(--text-secondary);
+}
+:root:root .number-field input {
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  min-inline-size: 0;
+}
+:root:root .number-field input:focus-visible {
+  outline-offset: -2px;
+}
+
+/* ---------- Collapsed rail: compact, steady spacing at any zoom ---------- */
+@media (min-width: 801px) {
+  :root:root .workspace > .sidebar:not([data-mode='expanded']) {
+    overflow: hidden;
+  }
+  :root:root .workspace > .sidebar:not([data-mode='expanded']) :is(.navigation, .navigation ul) {
+    gap: 2px;
+  }
+  :root:root .workspace > .sidebar:not([data-mode='expanded']) :is(.navigation a, .button) {
+    min-block-size: 36px;
+    padding-block: 6px;
+  }
+}
+
+/* Keep the rail header and footer clear of the navigation links at short heights and high zoom. */
+:root:root .workspace > .sidebar .navigation {
+  flex: 0 1 auto;
+  min-block-size: 0;
+  grid-auto-rows: max-content;
+  align-content: start;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+}
+:root:root .workspace > .sidebar :is(.sidebar-heading, .sidebar-search-row, .sidebar-footer) {
+  flex-shrink: 0;
+}
+
+/* ---------- Long lists render only what is on screen ---------- */
+:root:root :is(.knowledge-table tbody tr, .turn, .conversation-turn, .folder-grid-item) {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 72px;
+}
+
+/* AI models: switching a model never flickers the page. */
+:root:root .models-page :is(.button, .switch-control, input):disabled {
+  opacity: 1;
+  transition: none;
+}
+:root:root .models-page .managed-models > li {
+  content-visibility: visible;
+  contain: layout style;
+}
+
+/* Dark mode: brighter status and muted colours for readability. */
+:root:root[data-theme='microsoft-dark'] {
+  --success-text: #4ade80;
+  --success: #4ade80;
+  --success-soft: rgba(74, 222, 128, 0.16);
+  --danger-text: #ff99a4;
+  --danger: #ff99a4;
+  --danger-soft: rgba(255, 138, 128, 0.16);
+  --warning-text: #fbbf24;
+  --warning-soft: rgba(251, 191, 36, 0.16);
+  --text-secondary: #c8c8c8;
+  --text-muted: #a6a6a6;
+}
+
+/* Chat box: the caret starts at the beginning, over the placeholder. */
+:root:root .query-composer .ProseMirror p.is-editor-empty:first-child::before {
+  float: left;
+  block-size: 0;
+  pointer-events: none;
+}
+
+/* AI and Search menu: one highlight per row, none on the text inside. */
+:root:root
+  .query-menu-panel
+  :is(button, [role='menuitem'], [role='menuitemradio'], [role='option'])
+  :is(span, strong, small, div):not(:where(.search-options-switch, .search-options-switch *)) {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* ---------- Theme details ---------- */
+/* Number fields: one rounded field; its own thin ring shows focus, so the input inside draws none. */
+:root:root .number-field {
+  box-shadow: none;
+}
+:root:root .number-field:focus-within {
+  box-shadow: 0 0 0 1px var(--text-primary);
+  border-color: var(--text-primary);
+  outline: 2px solid transparent;
+}
+:root:root .number-field input:focus-visible {
+  outline-color: transparent;
+}
+
+/* Rows in every menu: one highlight for the whole row, never on the text inside it. */
+:root:root
+  :is(
+    [role='option'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    .select-option,
+    .scope-option,
+    .menu-row,
+    .file-chooser-menu button
+  )
+  :is(span, strong, small, p, div):not(:where(.search-options-switch, .search-options-switch *)) {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Chat menus sit above everything in the answers below the chat box. */
+:root:root .query-composer {
+  position: relative;
+  z-index: 30;
+}
+:root:root .query-composer:has(.query-menu-panel, .scope-menu, .slash-menu) {
+  z-index: 120;
+}
+
+/* Disabled flashes during a quick save are hidden. */
+:root:root :is(.button, .switch-control, .select-trigger, input):disabled {
+  transition: opacity 120ms ease 400ms;
+}
+:root:root
+  :is(
+    .select-options,
+    .export-options,
+    .scope-menu,
+    .slash-menu,
+    .query-menu-panel,
+    .theme-control-error
+  ) {
+  transform-origin: top left;
+}
+:root:root .item-icon,
+:root:root .item-icon img {
+  content-visibility: visible;
+  transition: none;
+}
+
+/* Dark mode: crisp controls; light-mode shadows removed from fields and buttons. */
+:root:root[data-theme='microsoft-dark']
+  :is(.button-secondary, .select-trigger, input, textarea, .search-field-control, .number-field) {
+  box-shadow: none;
+}
+:root:root[data-theme='microsoft-dark'] :is(.search-field-control, .search-field input) {
+  background: var(--surface-input);
+  color: var(--text-primary);
+}
+
+/* Chat box scope chips: minimal and readable. */
+:root:root .scope-menu-head:empty {
+  display: none;
+}
+:root:root :is(.ask-scope-chip, .scope-chip) {
+  border: 1px solid var(--border-card);
+  background: var(--surface-card-secondary);
+  box-shadow: none;
+  border-radius: 999px;
+  padding: 2px 6px 2px 10px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+}
+:root:root :is(.ask-scope, .scope-tags) {
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  padding: 0;
+}
+
+/* Upload area: calm heading sizes. */
+:root:root .knowledge-entry :is(h2, h3) {
+  font-size: 1rem;
+  font-weight: 500;
+}
+:root:root #upload-help {
+  font-size: 0.8125rem;
+  color: var(--text-secondary);
+}
+
+/* ---------- Theme details ---------- */
+/* Destructive confirm buttons: solid Fluent critical red, raised, readable in both themes. */
+:root {
+  --critical-bg: #c42b1c;
+  --critical-bg-hover: #a52317;
+  --critical-text: #ffffff;
+}
+:root[data-theme='microsoft-dark'] {
+  --critical-bg: #d13438;
+  --critical-bg-hover: #e0484c;
+  --critical-text: #ffffff;
+}
+:root:root
+  :is(.app-dialog, .confirm-row, .notebook-confirm, .plugin-trash-confirm, .bulk-bar)
+  :is(.button-danger, .button.is-trash) {
+  background: var(--critical-bg);
+  color: var(--critical-text);
+  border: 1px solid var(--critical-bg);
+  box-shadow: var(--shadow-card);
+  font-weight: 500;
+}
+:root:root
+  :is(.app-dialog, .confirm-row, .notebook-confirm, .plugin-trash-confirm, .bulk-bar)
+  :is(.button-danger, .button.is-trash):not(:disabled):hover {
+  background: var(--critical-bg-hover);
+  border-color: var(--critical-bg-hover);
+}
+:root:root
+  :is(.app-dialog, .confirm-row, .notebook-confirm, .plugin-trash-confirm, .bulk-bar)
+  :is(.button-danger, .button.is-trash)
+  svg {
+  color: currentColor;
+}
+
+/* Reminder time picker: the chosen hour, minute and AM or PM are black on light and white on dark. */
+:root:root[data-theme]
+  :is([class*='time'], [class*='wheel'], .reminder-form)
+  :is([aria-selected='true'], [aria-checked='true']) {
+  background: var(--accent-primary);
+  color: var(--accent-on-primary);
+}
+
+/* Action menu buttons have no border; compact plugin card buttons like the AI model test button. */
+:root:root .plugin-card-actions .button:not(.button-icon) {
+  min-block-size: 32px;
+  padding: 4px 12px;
+  font-size: 0.8125rem;
+}
+:root:root :is(.plugin-card, .integration-card) .button-icon.button-ghost {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+/* Fluent layering: no translucent stacking on dark cards, crisp dividers. */
+:root:root[data-theme='microsoft-dark']
+  :is(.surface:not(.sidebar), .integration-card, .folder-tile, .management-panel) {
+  box-shadow: none;
+}
+
+/* ---------- Theme details ---------- */
+/* The AI / Search menu above the chat box sits over the chat box, not under it. */
+:root:root *:has(> .query-menu-panel) {
+  position: relative;
+  z-index: 140;
+}
+:root:root .query-menu-panel {
+  z-index: 140;
+}
+:root:root .query-menu-panel[data-above] {
+  inset-block: auto calc(100% + 8px);
+  transform-origin: bottom left;
+}
+:root:root .query-menu-panel[data-sections] {
+  inline-size: min(610px, calc(100vw - 32px));
+  padding: 6px;
+}
+
+.query-settings-group {
+  min-width: 0;
+  display: grid;
+  gap: 2px;
+  padding: 4px;
+}
+.query-settings-group + .query-settings-group {
+  border-inline-start: 1px solid var(--divider);
+}
+.query-settings-label {
+  margin: 4px 7px;
+  font-size: 0.72rem;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+:root:root .query-composer .composer-actions {
+  grid-row: 2;
+}
+@media (max-width: 620px) {
+  :root:root .query-menu-panel[data-sections] {
+    inline-size: min(320px, calc(100vw - 32px));
+  }
+
+  .query-settings-group + .query-settings-group {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--divider);
+  }
+}
+
+/* @ menu: three columns (folders, files, plugins), one column on narrow screens. */
+:root:root .scope-menu:has(.scope-picks[data-columns]) {
+  inline-size: min(760px, calc(100vw - 32px));
+}
+:root:root .scope-picks[data-columns] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  align-items: start;
+}
+:root:root .scope-picks[data-columns] > section {
+  min-inline-size: 0;
+  padding: 4px;
+}
+:root:root .scope-picks[data-columns] > section + section {
+  border-inline-start: 1px solid var(--divider);
+}
+:root:root .scope-picks[data-columns] h3 {
+  margin: 4px 8px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+:root:root .scope-picks[data-columns] button small {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root:root .scope-none {
+  margin: 4px 8px;
+  font-size: 0.8125rem;
+}
+@media (max-width: 640px) {
+  :root:root .scope-picks[data-columns] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  :root:root .scope-picks[data-columns] > section + section {
+    border-inline-start: 0;
+    border-block-start: 1px solid var(--divider);
+  }
+}
+
+/* Reported chats: the chat under review is marked with a blue underline. */
+:root {
+  --report-mark: #0f6cbd;
+}
+:root[data-theme='microsoft-dark'] {
+  --report-mark: #60cdff;
+}
+:root:root :is(.chat-report-text, .chat-review-button, .usage-table td:first-child a) {
+  text-decoration: underline;
+  text-decoration-color: var(--report-mark);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Details dialog ---------- */
+:root:root .metadata-list {
+  display: grid;
+  gap: 0;
+  margin: 0;
+}
+:root:root .metadata-list > div {
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr);
+  gap: 12px;
+  padding: 10px 0;
+  border-block-end: 1px solid var(--divider);
+}
+:root:root .metadata-list > div:last-child {
+  border-block-end: 0;
+}
+:root:root .metadata-list dt {
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+:root:root .metadata-list dd {
+  margin: 0;
+  color: var(--text-primary);
+  overflow-wrap: anywhere;
+}
+
+/* One moving layer shares the button spring; acrylic and its backdrop stay stationary. */
+.dialog-content-motion {
+  display: grid;
+  gap: inherit;
+  min-inline-size: 0;
+  min-block-size: 0;
+}
+:root:root
+  :is(.composer-panel, .knowledge-entry-dialog, .model-editor-dialog, .plugin-dialog)
+  > .dialog-content-motion {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow: visible;
+}
+.panel-content-motion {
+  transform-origin: center;
+}
+/* Labels travel with the shared content layer; independent reveals multiply work on open. */
+:root:root .sidebar[data-mode='expanded'] :is(.nav-text, .brand-title, .account-label) {
+  animation: none;
+}
+:root:root .sidebar-content-motion {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  min-block-size: 0;
+  gap: 6px;
+}
+:root:root .workspace > .sidebar[data-peek] {
+  display: flex;
+  padding: 10px;
+  box-sizing: border-box;
+}
+:root:root .workspace > .sidebar[data-peek] .sidebar-heading {
+  margin: 0;
+  padding: 0;
+  min-block-size: 36px;
+}
+:root:root .workspace > .sidebar[data-peek] .sidebar-search-row {
+  padding: 0;
+}
+:root:root .workspace > .sidebar .navigation {
+  flex: 1 1 auto;
+}
+:root:root .workspace > .sidebar[data-peek] .sidebar-footer {
+  margin: 0;
+  padding-block-start: 6px;
+}
+:root:root .workspace > .sidebar[data-peek] .sidebar-content-motion {
+  overflow: hidden;
+}
+:root:root .workspace > .sidebar[data-peek] .nav-text {
+  display: inline;
+  min-inline-size: 0;
+}
+:root:root .workspace > .sidebar[data-peek] .navigation a {
+  min-block-size: clamp(32px, 6dvh, 40px);
+}
+@media (max-height: 420px) {
+  :root:root .workspace > .sidebar[data-peek] .sidebar-content-motion {
+    gap: 4px;
+  }
+  :root:root .workspace > .sidebar[data-peek] .sidebar-heading {
+    min-block-size: 32px;
+  }
+  :root:root .workspace > .sidebar[data-peek] :is(.sidebar-heading .button, .sidebar-search) {
+    block-size: 32px;
+    min-block-size: 32px;
+  }
+  :root:root .workspace > .sidebar[data-peek] .navigation {
+    min-block-size: 44px;
+  }
+  :root:root .workspace > .sidebar[data-peek] .navigation a {
+    block-size: 32px;
+    min-block-size: 32px;
+    padding-block: 4px;
+  }
+  :root:root .workspace > .sidebar[data-peek] .sidebar-utilities {
+    gap: 2px;
+  }
+  :root:root .workspace > .sidebar[data-peek] .sidebar-utility {
+    min-block-size: 32px;
+    padding-block: 4px;
+  }
+  :root:root .workspace > .sidebar[data-peek] .account-trigger {
+    min-block-size: 40px;
+    block-size: 40px;
+  }
+  :root:root .workspace > .sidebar[data-peek] .user-avatar {
+    inline-size: 28px;
+    block-size: 28px;
+  }
+  :root:root .workspace > .sidebar[data-peek] .account-label strong {
+    font-size: 0.75rem;
+    line-height: 1.2;
+  }
+  :root:root .workspace > .sidebar[data-peek] .account-label small {
+    font-size: 0.625rem;
+    line-height: 1.2;
+  }
+}
+:root:root .model-editor-dialog[data-expanded] .model-editor {
+  max-width: none;
+  max-inline-size: none;
+  inline-size: 100%;
+  align-self: stretch;
+}
+@media (min-width: 1000px) {
+  :root:root .model-editor-dialog[data-expanded] .model-editor-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+}
+:root:root .settings-page:has(.knowledge-guide) .settings-content {
+  padding-block-start: 12px;
+}
+:root:root .guide-heading .export-control {
+  margin-block: 4px 8px;
+}
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+:root:root :is(.composer-panel, .sidebar[data-peek], .thinking-panel)[data-spring='exit'] {
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root:root .button:not(:disabled):active {
+    transform: scale(0.98);
+  }
+  :root:root
+    :is(
+      [role='tab'],
+      .navigation a,
+      .sidebar .button,
+      .settings-categories .button,
+      .pivot-tabs .button
+    ):not(:disabled):hover {
+    transform: none;
+  }
+  :root:root :is(.button, [role='tab'], .navigation a) {
+    transition-duration: 100ms;
+    transition-timing-function: ease-out;
+  }
+}
+/* Pagination is a small inline control everywhere, including inside flex/grid toolbars. */
+:root:root .pager {
+  gap: 8px;
+  flex: 0 0 auto;
+}
+:root:root .pager > .select-control {
+  inline-size: 8.75rem;
+  width: 8.75rem;
+  flex: 0 0 8.75rem;
+  max-inline-size: 100%;
+}
+:root:root .activity-bar > .select-control {
+  inline-size: 11rem;
+  flex: 0 0 11rem;
+}
+:root:root .query-model-heading > .select-control {
+  inline-size: 7rem;
+  flex: 0 0 7rem;
+}
+:root:root .folder-picker-trigger {
+  inline-size: 100%;
+  justify-content: flex-start;
+  text-align: start;
+}
+.folder-picker-trigger > span {
+  flex: 1;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+/* Keep the glass skin outside the scrolling content; it covers the footer and scrollbar too. */
+:root:root .app-dialog[open] {
+  overflow: hidden;
+}
+:root:root
+  .app-dialog:not(.composer-panel):not(.knowledge-entry-dialog):not(.model-editor-dialog):not(
+    .plugin-dialog
+  ):not(.document-viewer):not(.access-editor-dialog)
+  > .dialog-content-motion {
+  max-block-size: calc(100dvh - 96px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+:root:root .access-editor-dialog[open] {
+  display: flex;
+  flex-direction: column;
+  inline-size: min(42rem, calc(100% - 24px));
+  block-size: min(48rem, calc(100dvh - 24px));
+  max-block-size: calc(100dvh - 24px);
+  padding: 18px;
+}
+:root:root .access-editor-dialog > .dialog-content-motion,
+.access-editor-form {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-block-size: 0;
+  gap: 12px;
+}
+.access-editor-form > .page-actions {
+  flex: none;
+  margin: 0;
+  padding-block-start: 12px;
+  border-block-start: 1px solid var(--divider);
+}
+.access-editor-intro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-block: 8px;
+}
+.access-editor-intro > svg {
+  inline-size: 32px;
+  block-size: 32px;
+}
+.access-editor-intro span {
+  display: grid;
+  gap: 4px;
+}
+.access-editor-intro small,
+.access-choice-list small {
+  display: block;
+  color: var(--muted);
+}
+.access-group-choices {
+  margin: 0;
+  padding: 12px 0;
+  border: 0;
+  border-block-start: 1px solid var(--divider);
+  min-inline-size: 0;
+}
+.access-group-choices legend {
+  font-weight: 600;
+}
+.access-choice-list {
+  display: grid;
+  max-block-size: 180px;
+  overflow: auto;
+}
+.access-choice-list label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 4px;
+}
+.access-group-summary {
+  border-block-start: 1px solid var(--divider);
+  padding-block-start: 12px;
+}
+.access-group-summary h3 {
+  margin-block: 0 8px;
+}
+:root:root .group-editor-dialog[open] {
+  block-size: min(38rem, calc(100dvh - 24px));
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root
+    :is(
+      .select-options,
+      .file-chooser-menu,
+      .action-hub,
+      .export-options,
+      .query-menu-panel,
+      .scope-menu,
+      .slash-menu
+    ) {
+    animation: none;
+  }
+  :root:root
+    :is(
+      .composer-panel,
+      .sidebar[data-peek],
+      .thinking-panel,
+      .app-dialog,
+      .select-options,
+      .file-chooser-menu,
+      .action-hub
+    )
+    > * {
+    animation: none;
+  }
+  :root:root
+    .query-composer
+    .button.composer-source-trigger:not(.query-menu-trigger):not(:disabled):is(:hover, :active) {
+    transform: none;
+  }
+}

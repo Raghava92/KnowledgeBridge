@@ -1,0 +1,110 @@
+[
+  {
+    "package": "@fluentui/react-icons",
+    "version": "2.0.343",
+    "declaredLicense": "MIT",
+    "noticeFiles": [
+      "/licenses/fluent-system-icons-MIT.txt"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "@hookform/resolvers",
+    "version": "3.10.0",
+    "declaredLicense": "MIT",
+    "noticeFiles": [
+      "/licenses/hookform-resolvers-LICENSE"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "@tanstack/react-query",
+    "version": "5.103.1",
+    "declaredLicense": "MIT",
+    "noticeFiles": [
+      "/licenses/tanstack-react-query-LICENSE"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "axios",
+    "version": "1.20.0",
+    "declaredLicense": "MIT",
+    "noticeFiles": [
+      "/licenses/axios-LICENSE"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "docx",
+    "version": "9.7.1",
+    "declaredLicense": "MIT",
+    "noticeFiles": [
+      "/licenses/docx-LICENSE"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "mammoth",
+    "version": "1.12.3",
+    "declaredLicense": "BSD-2-Clause",
+    "noticeFiles": [
+      "/licenses/mammoth-LICENSE"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "pdfjs-dist",
+    "version": "5.4.149",
+    "declaredLicense": "Apache-2.0",
+    "noticeFiles": [
+      "/licenses/pdfjs-dist-LICENSE"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "react",
+    "version": "19.3.0",
+    "declaredLicense": "MIT",
+    "noticeFiles": [
+      "/licenses/react-LICENSE"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "react-dom",
+    "version": "19.3.0",
+    "declaredLicense": "MIT",
+    "noticeFiles": [
+      "/licenses/react-dom-LICENSE"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "react-hook-form",
+    "version": "7.88.0",
+    "declaredLicense": "MIT",
+    "noticeFiles": [
+      "/licenses/react-hook-form-LICENSE"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "react-router-dom",
+    "version": "7.18.4",
+    "declaredLicense": "MIT",
+    "noticeFiles": [
+      "/licenses/react-router-dom-LICENSE.md"
+    ],
+    "status": "notice present"
+  },
+  {
+    "package": "zod",
+    "version": "3.25.76",
+    "declaredLicense": "MIT",
+    "noticeFiles": [
+      "/licenses/zod-LICENSE"
+    ],
+    "status": "notice present"
+  }
+]

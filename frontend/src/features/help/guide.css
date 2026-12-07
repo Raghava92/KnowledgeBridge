@@ -1,0 +1,118 @@
+.knowledge-guide {
+  max-width: 940px;
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+  padding-bottom: 20px;
+}
+.guide-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+.guide-heading > div:first-child {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+.guide-heading > .export-control {
+  flex: 0 0 auto;
+}
+.guide-heading h2 {
+  font-size: 1.25rem;
+  font-weight: var(--weight-label);
+}
+.guide-heading p,
+.guide-service-note,
+.guide-topic-count {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.65;
+}
+.guide-heading p {
+  margin-top: 8px;
+}
+.guide-tools {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(170px, 270px);
+  gap: 12px;
+  align-items: end;
+}
+.guide-topic {
+  display: grid;
+  gap: 14px;
+  background: var(--surface);
+  padding: 22px;
+  border-radius: 16px;
+}
+.guide-topic h3 {
+  font-size: 1.125rem;
+  line-height: 1.45;
+  font-weight: var(--weight-label);
+}
+.guide-summary {
+  font-size: 0.9375rem;
+  line-height: 1.7;
+}
+.guide-topic ol {
+  margin: 0;
+  padding-left: 24px;
+  display: grid;
+  gap: 12px;
+  font-size: 0.875rem;
+  line-height: 1.8;
+}
+.guide-topic li::marker {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.guide-note {
+  color: var(--muted);
+  font-size: 0.8125rem;
+  line-height: 1.75;
+}
+.guide-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 20px;
+  font-size: 0.8125rem;
+}
+.guide-topic-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.guide-topic-index button {
+  border: 0;
+  border-radius: 8px;
+  padding: 8px 10px;
+  background: var(--control-surface);
+  color: var(--text);
+  font-size: 0.75rem;
+  text-align: left;
+}
+.guide-topic-index button[aria-pressed='true'] {
+  background: var(--selection-fill);
+  color: var(--selection-text);
+}
+.guide-topic-index button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+@media (max-width: 650px) {
+  .guide-tools {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .guide-topic {
+    padding: 16px;
+  }
+  .guide-heading h2 {
+    font-size: 1.1rem;
+  }
+}
+@media (pointer: coarse) {
+  .guide-topic-index button {
+    min-height: 44px;
+  }
+}

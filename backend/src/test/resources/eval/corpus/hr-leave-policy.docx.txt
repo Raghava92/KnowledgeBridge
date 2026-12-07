@@ -1,0 +1,10 @@
+# Leave policy
+Employees accrue annual leave monthly and may carry over five days into the next year.
+## Annual leave by level
+| Level | Annual leave days |
+| Junior | 18 |
+| Senior | 25 |
+| Principal | 30 |
+## Requests
+- Submit leave requests at least two weeks ahead
+- Managers approve within three working days

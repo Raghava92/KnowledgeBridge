@@ -1,0 +1,29 @@
+WAREHOUSE STANDARD OPERATING PROCEDURES - SITE WH-17B (ROTTERDAM)
+
+SECTION 4 RECEIVING
+
+4.1 Inbound trucks report at gate 2. The driver hands over the delivery note and the seal number.
+4.2 Damaged pallets are photographed, labelled with a red QUARANTINE tag and moved to bay Q1 within 30 minutes. The receiving lead informs the supplier within 24 hours.
+4.3 Cold-chain goods are checked with the probe thermometer; accepted range is 2 to 8 degrees Celsius. Goods outside the range are refused.
+
+SECTION 5 STORAGE
+
+5.1 Fast movers are stored in aisles A to C, slow movers in aisles K to M.
+5.2 Hazardous goods are stored only in the fenced area H with a maximum of 2 pallets per rack level.
+
+SECTION 6 PICKING
+
+6.1 Pickers scan the location barcode before the product barcode.
+6.2 Orders marked PRIORITY are picked before 11:00 for same-day dispatch.
+
+SECTION 7 RETURNS
+
+7.1 Customer returns arrive at gate 4.
+7.2 Damaged returns are photographed, labelled with a yellow RETURN-HOLD tag and moved to bay R3 within 2 hours. Customer service is informed within 48 hours.
+7.3 Undamaged returns go back to stock after a quality check.
+
+SECTION 8 SAFETY
+
+8.1 Forklift drivers hold a valid licence and do a daily check of brakes, horn and lights.
+8.2 Pedestrians use the green walkways; high-visibility vests are mandatory in all aisles.
+8.3 Any near miss is reported in the safety app the same day.

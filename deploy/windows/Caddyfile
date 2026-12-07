@@ -1,0 +1,66 @@
+# KnowledgeBridge reverse proxy for Windows (Caddy v2). Caddy terminates https, serves the built SPA and forwards /api to
+# the Spring Boot service on 127.0.0.1:8080. Environment variables (set on the Caddy service, see knowledgebridge-caddy.xml):
+#   KB_SITE_ADDRESS   host name people type, e.g. kb.example.com  (a public name gets a Let's Encrypt certificate automatically;
+#                     a private name needs "tls internal" below, or your own certificate)
+#   KB_FRONTEND_DIR   folder with the built SPA, e.g. C:/KnowledgeBridge/frontend-dist (forward slashes)
+#   KB_BACKEND        where the backend listens (default 127.0.0.1:8080; the Docker image sets backend:8080)
+{$KB_SITE_ADDRESS:localhost} {
+	# Private network without a public DNS name: uncomment to use Caddy's local certificate authority, then install its
+	# root certificate on each client (see README.md).
+	# tls internal
+
+	root * {$KB_FRONTEND_DIR}
+	encode zstd gzip
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "no-referrer"
+		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), publickey-credentials-get=(self), publickey-credentials-create=(self)"
+		Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self'; frame-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
+		-Server
+	}
+	# The project documents under /project (report and guides) open framed in the home page's viewer, so framing them is
+	# allowed from this site only. Deferred, so these values replace the site-wide ones above for these files.
+	@projectFiles path /project/*
+	header @projectFiles {
+		defer
+		X-Frame-Options "SAMEORIGIN"
+		Content-Security-Policy "frame-ancestors 'self'"
+	}
+
+	# Only the status-only health check is reachable from outside; every other actuator path is closed.
+	handle /actuator/health {
+		reverse_proxy {$KB_BACKEND:127.0.0.1:8080}
+	}
+	handle /actuator/* {
+		respond 404
+	}
+	# MCP server for AI assistants (POST /mcp with a personal access token).
+	handle /mcp {
+		reverse_proxy {$KB_BACKEND:127.0.0.1:8080}
+	}
+	handle /api/* {
+		request_body {
+			max_size 110MB
+		}
+		reverse_proxy {$KB_BACKEND:127.0.0.1:8080}
+	}
+
+	# Built JavaScript, CSS and fonts carry a content hash in their names: a new version gets a new name, so browsers may
+	# keep them for a year without asking again.
+	handle /assets/* {
+		header Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+
+	# Single-page app: unknown paths fall back to index.html so client-side routes work on reload. "no-cache" makes the
+	# browser check with the server before reusing index.html and other unhashed files (a cheap 304 when unchanged), so
+	# a deploy is picked up at once instead of an old index.html asking for files that no longer exist.
+	handle {
+		header Cache-Control "no-cache"
+		try_files {path} /index.html
+		file_server
+	}
+}

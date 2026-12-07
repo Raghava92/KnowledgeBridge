@@ -1,0 +1,525 @@
+/*
+ * Density layer, loaded last: one compact, minimal rhythm for every page. Titles are smaller, headers are one row,
+ * controls are 32px, cards and gaps are tighter, so more content fits above the fold. Overrides only spacing and size;
+ * colours and themes stay with the theme files.
+ */
+
+/* Page header: title and actions on one row; a long title shows two lines, then an ellipsis (full name on hover). */
+:root:root .page-header {
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: 2px 0;
+}
+:root:root .page-header > div {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+:root:root .page-header h1 {
+  font-size: 1.5rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+:root:root .page-header > .page-actions {
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  gap: var(--space-2);
+}
+@media (max-width: 720px) {
+  /* Narrow: actions stay beside the title while they fit, then wrap below it; everything starts at the left edge. */
+  :root:root .page-header {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
+  }
+  :root:root .page-header > div {
+    flex: 1 1 240px;
+  }
+  :root:root .page-header > .page-actions {
+    flex: 0 1 auto;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+}
+
+/* Controls: 32px buttons in page actions and toolbars. */
+:root:root .page-actions .button,
+:root:root .panel-toolbar .button,
+:root:root .history-toolbar .button {
+  min-block-size: 32px;
+  padding-block: 5px;
+}
+:root:root .page-actions .button-icon {
+  inline-size: 32px;
+  block-size: 32px;
+  padding: 0;
+}
+
+/* Rhythm: tighter page and section gaps. */
+:root:root .page-stack,
+:root:root .content-canvas > main > .page-stack {
+  gap: var(--space-3);
+}
+
+/* Plugin cards: compact padding and spacing. */
+:root:root .integration-card {
+  padding: 14px 16px;
+  gap: var(--space-2);
+}
+:root:root .integration-card h2,
+:root:root .integration-card h3 {
+  font-size: 0.9375rem;
+}
+:root:root .integration-card p {
+  margin: 0;
+}
+:root:root .integration-card .setting-row {
+  padding-block: 4px;
+}
+
+/* Folder navigation row: back link and path on one line, no extra height. */
+:root:root .folder-nav {
+  gap: var(--space-2);
+}
+:root:root .folder-back {
+  min-block-size: 32px;
+}
+
+/* Overflow ("More actions") menu. */
+.overflow-menu {
+  position: relative;
+  display: inline-flex;
+}
+.overflow-menu-list {
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-end: 0;
+  z-index: 80;
+  min-inline-size: 180px;
+  display: grid;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+  background: var(--solid);
+  box-shadow: var(--shadow-overlay);
+}
+.overflow-menu-list button {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 4px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-small);
+  text-align: start;
+  cursor: pointer;
+}
+.overflow-menu-list button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.overflow-menu-list button[data-danger] {
+  color: var(--danger-text);
+}
+
+/* Plugin card: name, status and switch on one row; a single muted detail line; actions on one row. */
+:root:root .plugin-card {
+  display: grid;
+  gap: 6px;
+  align-content: start;
+}
+.plugin-card-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-inline-size: 0;
+}
+.plugin-card-head h2 {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.plugin-card-head .switch-control {
+  flex: none;
+  margin-inline-start: auto;
+}
+.plugin-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+  color: var(--muted);
+  font-size: var(--text-small);
+  overflow-wrap: anywhere;
+}
+.plugin-card-meta .status-chip {
+  white-space: nowrap;
+  flex: none;
+}
+.plugin-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-start: 4px;
+}
+.plugin-card-actions:empty {
+  display: none;
+}
+.plugin-card-actions .button {
+  min-block-size: 32px;
+  padding-block: 5px;
+}
+
+/* Folder tiles: the whole name always shows, wrapping as needed; nothing is cut. */
+:root:root .folder-tile-text strong {
+  white-space: normal;
+  overflow: visible;
+  overflow-wrap: anywhere;
+  text-overflow: clip;
+}
+
+/* Tables: words never split mid-word ("Ad/min/istr/ator"); a narrow screen scrolls the table inside its frame instead. */
+:root:root .table-scroll th,
+:root:root .table-scroll td {
+  word-break: normal;
+  overflow-wrap: break-word;
+}
+:root:root .table-scroll th {
+  white-space: nowrap;
+}
+:root:root .table-scroll .table-actions {
+  flex-wrap: nowrap;
+}
+
+/* Search boxes: one size everywhere. Alone on a row a box fills it; in a filter row it takes the space left over.
+   Touch screens keep their larger 44-48px targets from the coarse-pointer rules. */
+@media (pointer: fine) {
+  :root:root .search-field-control input {
+    block-size: 36px;
+    min-block-size: 36px;
+  }
+  :root:root
+    .history-toolbar
+    :is(.search-field-control input, .button:not(.button-icon), .select-trigger) {
+    block-size: 36px;
+    min-block-size: 36px;
+  }
+}
+:root:root .plugin-search,
+:root:root .page-stack > .search-field,
+:root:root .rem-list > .search-field {
+  inline-size: 100%;
+}
+:root:root .history-toolbar > .search-field {
+  flex: 1 1 240px;
+  min-inline-size: 0;
+}
+
+/* Folder tiles: every tile takes the height of the tallest (grid rows of equal size), so a long name grows all tiles
+   together instead of being cut. */
+:root:root .folder-grid {
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-auto-rows: 1fr;
+  gap: var(--space-2);
+}
+:root:root .folder-grid-item {
+  display: grid;
+}
+:root:root .folder-tile {
+  min-block-size: 76px;
+  block-size: 100%;
+  box-sizing: border-box;
+  padding-block: var(--space-2);
+}
+
+/*
+ * Type scale: one size per role, so only page titles stand out.
+ *   page title 24px (the home greeting stays the one large display heading) · section heading 15px/600 ·
+ *   sub-heading 14px/600 · body, tables, forms 14px · notes and metadata 12px.
+ * Chat reads at 15px; headings inside an answer are only a step bolder, never a second page title.
+ */
+:root:root main {
+  font-size: var(--text-small);
+}
+:root:root main h2 {
+  font-size: 0.9375rem;
+  line-height: 1.35;
+}
+:root:root main :is(h3, h4, legend) {
+  font-size: 0.875rem;
+  line-height: 1.35;
+}
+:root:root
+  main
+  :is(p, li, td, dd, label, .empty-list, .empty-state):where(
+    :not(
+      .source-meta,
+      .notice-meta,
+      .eyebrow,
+      .usage-note,
+      .page-description,
+      .field-error,
+      .ax-kicker,
+      .search-result-text small
+    )
+  ) {
+  font-size: var(--text-small);
+}
+:root:root main :is(.source-meta, .notice-meta, .usage-note) {
+  font-size: 0.75rem;
+}
+:root:root main strong:where(:not(.folder-tile-text strong, .ax2-metric strong)) {
+  font-size: inherit;
+}
+:root:root main .folder-tile-text strong {
+  font-size: 0.9375rem;
+}
+
+/* Chat: the question, the answer and the composer share one reading size. */
+:root:root main .answer-md,
+:root:root main .answer-md :is(p, li, td, p.answer-text),
+:root:root main .answer-text {
+  font-size: 0.9375rem;
+}
+:root:root main .answer-md :is(h1, h2, h3, h4) {
+  font-size: 0.9375rem;
+  font-weight: 650;
+  margin-block-start: 4px;
+}
+:root:root main .answer-md h5 {
+  font-size: 0.875rem;
+}
+:root:root main .turn-question,
+:root:root main .turn-question .conversation-question {
+  font-size: 0.9375rem;
+}
+:root:root main .multi-answer .multi-title {
+  font-size: 0.9375rem;
+}
+:root:root main .query-composer textarea {
+  font-size: 0.9375rem;
+}
+
+/* Analytics: one line under the tabs says what the section answers. */
+.ax-about {
+  color: var(--muted);
+  font-size: var(--text-small);
+  margin: 0;
+}
+/* Section labels in sentence case: calmer than spaced capitals, still set apart by weight and colour. */
+:root:root .ax-kicker {
+  font-size: 0.8125rem;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* Keyword search results: matched words highlighted in each excerpt, then how much of the query the item holds. */
+:root:root .source-snippet mark {
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+  color: var(--text);
+  border-radius: 3px;
+  padding-inline: 1px;
+}
+:root:root .source-snippet + .source-snippet {
+  margin-block-start: 4px;
+}
+.source-match {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.75rem;
+}
+.search-partial {
+  margin: 0 0 var(--space-2);
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+
+.ax-history {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  font-size: var(--text-small);
+}
+.ax-history .button {
+  margin-inline-start: auto;
+}
+
+/*
+ * Dark theme: control rings and card edges come from the theme tokens
+ * (--field-ring, --edge in fluid.css). Here: hairlines on the cards and panels this layer added, a clear hover fill,
+ * and a stronger highlight for matched words.
+ */
+:root:root[data-color-mode='dark'] main :is(.ax2-panel, .ax2-band, .folder-tile, .entity-form) {
+  border-color: var(--edge-strong);
+}
+
+:root:root[data-color-mode='dark'] :is(.ask-scope-chip, .status-chip) {
+  box-shadow: inset 0 0 0 1px var(--edge-strong);
+}
+:root:root[data-color-mode='dark'] :is(.folder-tile, .overflow-menu-list button):hover {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+}
+:root:root[data-color-mode='dark'] :is(.overflow-menu-list, .file-chooser-menu) {
+  border-color: var(--edge-strong);
+}
+:root:root[data-color-mode='dark'] .source-snippet mark {
+  background: color-mix(in srgb, var(--accent) 38%, transparent);
+}
+
+/* Cards added by this layer use the theme's edge colour (tuned per theme to stay visible), not the faint --line. */
+:root:root :is(.ax2-band, .ax2-panel, .folder-tile) {
+  border-color: var(--edge-strong, var(--line));
+}
+
+:root:root .plugin-card-head h2 {
+  flex: 1 1 auto;
+}
+.plugin-health {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 0;
+  color: var(--danger-text);
+  font-size: 0.75rem;
+}
+.plugin-health svg {
+  flex: none;
+  margin-block-start: 1px;
+}
+:root:root .plugin-card-actions {
+  align-items: center;
+}
+:root:root .plugin-card-actions .overflow-menu {
+  margin-inline-start: auto;
+}
+.plugin-runs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  max-block-size: 52vh;
+  overflow-y: auto;
+}
+.plugin-run {
+  display: grid;
+  gap: 2px;
+  padding-block: 10px;
+}
+.plugin-run + .plugin-run {
+  border-block-start: 1px solid var(--edge, var(--line));
+}
+.plugin-run-head {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+.plugin-run-head span,
+.plugin-run-counts {
+  color: var(--muted);
+  font-size: 0.75rem;
+  margin: 0;
+}
+.plugin-run[data-outcome='source-failed'] strong,
+.plugin-run[data-outcome='unauthorized'] strong,
+.plugin-run[data-outcome='internal-error'] strong {
+  color: var(--danger-text);
+}
+.plugin-run-failures {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  font-size: 0.75rem;
+}
+.plugin-run-failures li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+.plugin-run-failures code {
+  overflow-wrap: anywhere;
+}
+.plugin-run-failures span {
+  color: var(--danger-text);
+  flex: none;
+}
+
+/* Long dropdowns: a search box at the top of the open menu; the options scroll below it. */
+.select-empty {
+  padding: 8px 10px;
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+.overflow-menu-list button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+  opacity: 0.7;
+}
+.overflow-menu-list button:disabled:hover {
+  background: none;
+}
+
+/* AI model tiles: small and side by side like folder tiles. Name and details on top; switch, position and actions below. */
+:root:root .models-page .managed-models {
+  align-items: stretch;
+}
+:root:root .models-page .managed-models > li.mdl-row {
+  grid-template-columns: auto auto minmax(0, 1fr);
+  grid-template-areas: 'main main main' 'enable pos .' 'actions actions actions';
+  align-items: center;
+  align-content: space-between;
+  gap: 10px 12px;
+  padding: 12px 14px;
+}
+:root:root .models-page .mdl-main {
+  grid-area: main;
+  gap: 6px;
+}
+:root:root .models-page .mdl-enable {
+  grid-area: enable;
+}
+
+:root:root .models-page .managed-model-actions {
+  grid-area: actions;
+  justify-self: stretch;
+  justify-content: flex-end;
+  flex-wrap: nowrap;
+  gap: 2px;
+  padding-block-start: 8px;
+  border-block-start: 1px solid var(--edge, var(--line));
+}
+:root:root .models-page .managed-model-actions > .button:first-child:not(.button-icon) {
+  margin-inline-end: auto;
+}
+:root:root .models-page .managed-model-actions > .button:not(.button-icon) {
+  min-height: 28px;
+  padding-inline: 8px;
+  font-size: 0.75rem;
+}
+:root:root .models-page .managed-models > li > .confirm-row {
+  grid-column: 1 / -1;
+}
+:root:root .models-page .mdl-tags li {
+  font-size: 0.6875rem;
+  padding: 1px 8px;
+  line-height: 18px;
+}
+:root:root .models-page .mdl-tag-id {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

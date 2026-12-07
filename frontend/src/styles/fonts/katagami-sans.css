@@ -1,0 +1,21 @@
+/* Katagami Sans: self-hosted under the SIL Open Font License 1.1 (see assets/fonts/katagami-sans/OFL.txt). Loaded only when this font is chosen in Appearance. */
+@font-face {
+  font-family: 'KB Katagami Sans';
+  src: url('../../assets/fonts/katagami/KatagamiSans.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+  unicode-range:
+    U+0-3DD, U+3F0-52F, U+1D00-27FA, U+2913, U+2A38-2B24, U+2C63-2C7F, U+2DFF-2E18, U+A640-A7FF,
+    U+A92E, U+E000-E2DC, U+EE01-EEE1, U+F6C3, U+1F12F-1F16B, U+1F850-1F852;
+}
+@font-face {
+  font-family: 'KB Katagami Sans';
+  src: url('../../assets/fonts/katagami/KatagamiSans-Italic.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: italic;
+  font-display: swap;
+  unicode-range:
+    U+0-3DD, U+3F0-52F, U+1D00-27FA, U+2913, U+2A38-2B24, U+2C63-2C7F, U+2DFF-2E18, U+A640-A7FF,
+    U+A92E, U+E000-E2DC, U+EE01-EEE1, U+F6C3, U+1F12F-1F16B, U+1F850-1F852;
+}

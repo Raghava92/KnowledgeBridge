@@ -1,0 +1,8 @@
+/* Paper Mono: self-hosted under the SIL Open Font License 1.1 (see assets/fonts/paper-mono/OFL.txt). Loaded only when this font is chosen in Appearance. */
+@font-face {
+  font-family: 'KB Paper Mono';
+  src: url('../../assets/fonts/paper-mono/PaperMono-Variable.woff2') format('woff2');
+  font-weight: 100 800;
+  font-style: normal;
+  font-display: swap;
+}

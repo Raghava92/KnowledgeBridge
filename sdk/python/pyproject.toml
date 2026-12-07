@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "knowledgebridge"
+version = "0.1.0"
+description = "Client for the KnowledgeBridge REST API: cited answers, search, items and folders."
+readme = "README.md"
+requires-python = ">=3.9"
+license = "MIT"
+dependencies = []
+
+[tool.setuptools]
+packages = ["knowledgebridge"]

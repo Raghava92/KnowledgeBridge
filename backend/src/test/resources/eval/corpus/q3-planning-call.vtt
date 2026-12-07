@@ -1,0 +1,28 @@
+WEBVTT
+
+00:00:04.000 --> 00:00:09.000
+<v Priya Shah>Good morning everyone, this is the Q3 planning call for the data platform.</v>
+
+00:00:10.000 --> 00:00:18.000
+<v Priya Shah>First topic is the warehouse migration from the old cluster to the new managed service.</v>
+
+00:00:19.000 --> 00:00:31.000
+<v Tom Lee>The migration is scheduled for the weekend of September 12. We expect four hours of read-only time on Saturday morning.</v>
+
+00:00:32.000 --> 00:00:41.000
+<v Tom Lee>We need a code freeze from Wednesday September 9 so nothing changes the schemas before the copy.</v>
+
+00:01:10.000 --> 00:01:22.000
+<v Ana Ruiz>On budget, finance approved 85 thousand euros for the quarter, of which 30 thousand is for the managed service licence.</v>
+
+00:01:23.000 --> 00:01:35.000
+<v Ana Ruiz>The remaining 55 thousand covers two contractors for eight weeks and the training sessions.</v>
+
+00:02:40.000 --> 00:02:52.000
+<v Priya Shah>Hiring: we will open one senior data engineer role in July. Interviews are run by Tom and me.</v>
+
+00:03:30.000 --> 00:03:44.000
+<v Tom Lee>Risk: if the copy takes longer than six hours we roll back to the old cluster and try again two weeks later.</v>
+
+00:04:15.000 --> 00:04:28.000
+<v Priya Shah>Action items: Tom sends the freeze announcement to engineering by August 28, Ana books the training room, and I update the roadmap page.</v>

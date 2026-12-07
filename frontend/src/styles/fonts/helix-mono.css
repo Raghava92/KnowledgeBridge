@@ -1,0 +1,85 @@
+/* Helix Mono: self-hosted under the SIL Open Font License 1.1 (see assets/fonts/helix-mono/OFL.txt). Loaded only when this font is chosen in Appearance. */
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-ExtraLight.woff2') format('woff2');
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-ExtraLightItalic.woff2') format('woff2');
+  font-weight: 200;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-Light.woff2') format('woff2');
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-LightItalic.woff2') format('woff2');
+  font-weight: 300;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-Regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-Italic.woff2') format('woff2');
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-Medium.woff2') format('woff2');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-MediumItalic.woff2') format('woff2');
+  font-weight: 500;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-SemiBold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-SemiBoldItalic.woff2') format('woff2');
+  font-weight: 600;
+  font-style: italic;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-Bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'KB Helix Mono';
+  src: url('../../assets/fonts/helix-mono/HelixMono-BoldItalic.woff2') format('woff2');
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}

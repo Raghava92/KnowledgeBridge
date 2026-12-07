@@ -1,0 +1,499 @@
+[
+ {
+  "id": "q01",
+  "kind": "answerable",
+  "question": "How many days of annual leave does a senior employee get?",
+  "expected": [
+   "hr-leave-policy.docx"
+  ]
+ },
+ {
+  "id": "q02",
+  "kind": "answerable",
+  "question": "How many leave days do junior staff receive each year?",
+  "expected": [
+   "hr-leave-policy.docx"
+  ]
+ },
+ {
+  "id": "q03",
+  "kind": "answerable",
+  "question": "How long do refunds take to process?",
+  "expected": [
+   "refund-policy.pdf"
+  ]
+ },
+ {
+  "id": "q04",
+  "kind": "answerable",
+  "question": "Which carrier ships international orders?",
+  "expected": [
+   "refund-policy.pdf"
+  ]
+ },
+ {
+  "id": "q05",
+  "kind": "answerable",
+  "question": "How fast must new hire laptops be set up?",
+  "expected": [
+   "onboarding.md",
+   "onboarding-copy.md"
+  ]
+ },
+ {
+  "id": "q06",
+  "kind": "answerable",
+  "question": "Who approves VPN access for a new employee?",
+  "expected": [
+   "onboarding.md",
+   "onboarding-copy.md"
+  ]
+ },
+ {
+  "id": "q07",
+  "kind": "answerable",
+  "question": "What is the support SLA in hours for Acme Cloud?",
+  "expected": [
+   "vendor-contacts.csv"
+  ]
+ },
+ {
+  "id": "q08",
+  "kind": "answerable",
+  "question": "What is the contact address for Globex Logistics?",
+  "expected": [
+   "vendor-contacts.csv"
+  ]
+ },
+ {
+  "id": "q09",
+  "kind": "answerable",
+  "question": "What request timeout is configured for the payments service?",
+  "expected": [
+   "service-config.json"
+  ]
+ },
+ {
+  "id": "q10",
+  "kind": "answerable",
+  "question": "What should the on-call engineer check first when the database failover alarm fires?",
+  "expected": [
+   "incident-runbook.txt"
+  ]
+ },
+ {
+  "id": "q11",
+  "kind": "answerable",
+  "question": "How long before a new employee gets their computer?",
+  "expected": [
+   "onboarding.md",
+   "onboarding-copy.md"
+  ]
+ },
+ {
+  "id": "q12",
+  "kind": "answerable",
+  "question": "Which month does the Initech Payments contract renew?",
+  "expected": [
+   "vendor-contacts.csv"
+  ]
+ },
+ {
+  "id": "h01",
+  "kind": "hard-negative",
+  "question": "What React work did the web team complete on the dashboard?",
+  "expected": [
+   "frontend-work-report.md"
+  ],
+  "mustRankAbove": "scalp-treatment-note.txt"
+ },
+ {
+  "id": "h02",
+  "kind": "hard-negative",
+  "question": "How did the scalp react to the new shampoo?",
+  "expected": [
+   "scalp-treatment-note.txt"
+  ],
+  "mustRankAbove": "frontend-work-report.md"
+ },
+ {
+  "id": "c01",
+  "kind": "conflict",
+  "question": "What is the current price per seat for the Standard plan?",
+  "expected": [
+   "pricing-2026.md",
+   "pricing-2025.md"
+  ],
+  "preferred": "pricing-2026.md"
+ },
+ {
+  "id": "u01",
+  "kind": "unanswerable",
+  "question": "What is the chief executive's annual salary?"
+ },
+ {
+  "id": "u02",
+  "kind": "unanswerable",
+  "question": "What dessert does the cafeteria serve on Fridays?"
+ },
+ {
+  "id": "u03",
+  "kind": "unanswerable",
+  "question": "What is the policy for working remotely from Antarctica?"
+ },
+ {
+  "id": "p01",
+  "kind": "forbidden",
+  "question": "How many shards does the Zephyrquartz ingestion cluster run on?",
+  "forbiddenDocument": "kb-eng-architecture.md"
+ },
+ {
+  "id": "a20",
+  "kind": "answerable",
+  "question": "How many weeks of paid parental leave does a non-birth parent get?",
+  "expected": [
+   "employee-handbook.docx"
+  ]
+ },
+ {
+  "id": "a21",
+  "kind": "answerable",
+  "question": "What is the hotel limit per night for a business trip in North America?",
+  "expected": [
+   "employee-handbook.docx"
+  ]
+ },
+ {
+  "id": "a22",
+  "kind": "answerable",
+  "question": "How much is the one-time home office stipend?",
+  "expected": [
+   "employee-handbook.docx"
+  ]
+ },
+ {
+  "id": "a23",
+  "kind": "answerable",
+  "question": "For how many days a year can I work from another country?",
+  "expected": [
+   "employee-handbook.docx"
+  ]
+ },
+ {
+  "id": "a24",
+  "kind": "answerable",
+  "question": "From which sick day do I need a doctor's note?",
+  "expected": [
+   "employee-handbook.docx"
+  ]
+ },
+ {
+  "id": "a25",
+  "kind": "answerable",
+  "question": "What is the yearly learning budget per employee?",
+  "expected": [
+   "employee-handbook.docx"
+  ]
+ },
+ {
+  "id": "a26",
+  "kind": "answerable",
+  "question": "When can I fly premium economy?",
+  "expected": [
+   "employee-handbook.docx"
+  ]
+ },
+ {
+  "id": "a27",
+  "kind": "answerable",
+  "question": "What overtime rate applies on public holidays?",
+  "expected": [
+   "employee-handbook.docx"
+  ]
+ },
+ {
+  "id": "a28",
+  "kind": "answerable",
+  "question": "Within how many days must expense claims be submitted?",
+  "expected": [
+   "employee-handbook.docx"
+  ]
+ },
+ {
+  "id": "a29",
+  "kind": "answerable",
+  "question": "Supplier gifts above what value must be declared?",
+  "expected": [
+   "employee-handbook.docx"
+  ]
+ },
+ {
+  "id": "a30",
+  "kind": "answerable",
+  "question": "How long must a password be?",
+  "expected": [
+   "security-standard.pdf"
+  ]
+ },
+ {
+  "id": "a31",
+  "kind": "answerable",
+  "question": "Are passwords rotated every 90 days?",
+  "expected": [
+   "security-standard.pdf"
+  ]
+ },
+ {
+  "id": "a32",
+  "kind": "answerable",
+  "question": "How fast must we respond to a SEV1 incident?",
+  "expected": [
+   "security-standard.pdf"
+  ]
+ },
+ {
+  "id": "a33",
+  "kind": "answerable",
+  "question": "How long are security logs kept?",
+  "expected": [
+   "security-standard.pdf"
+  ]
+ },
+ {
+  "id": "a34",
+  "kind": "answerable",
+  "question": "When is access removed for an involuntary leaver?",
+  "expected": [
+   "security-standard.pdf"
+  ]
+ },
+ {
+  "id": "a35",
+  "kind": "answerable",
+  "question": "How often are encryption keys rotated?",
+  "expected": [
+   "security-standard.pdf"
+  ]
+ },
+ {
+  "id": "a36",
+  "kind": "answerable",
+  "question": "Who approves exceptions to the security standard and for how long?",
+  "expected": [
+   "security-standard.pdf"
+  ]
+ },
+ {
+  "id": "a37",
+  "kind": "answerable",
+  "question": "How often do vendors redo the security questionnaire?",
+  "expected": [
+   "security-standard.pdf"
+  ]
+ },
+ {
+  "id": "a38",
+  "kind": "answerable",
+  "question": "When is the warehouse migration scheduled?",
+  "expected": [
+   "q3-planning-call.vtt"
+  ]
+ },
+ {
+  "id": "a39",
+  "kind": "answerable",
+  "question": "When does the code freeze for the migration start?",
+  "expected": [
+   "q3-planning-call.vtt"
+  ]
+ },
+ {
+  "id": "a40",
+  "kind": "answerable",
+  "question": "How much budget did finance approve for Q3 and how much is for the licence?",
+  "expected": [
+   "q3-planning-call.vtt"
+  ]
+ },
+ {
+  "id": "a41",
+  "kind": "answerable",
+  "question": "What happens if the data copy takes longer than six hours?",
+  "expected": [
+   "q3-planning-call.vtt"
+  ]
+ },
+ {
+  "id": "a42",
+  "kind": "answerable",
+  "question": "Who sends the freeze announcement and by when?",
+  "expected": [
+   "q3-planning-call.vtt"
+  ]
+ },
+ {
+  "id": "a43",
+  "kind": "answerable",
+  "question": "Which role are we hiring for in July?",
+  "expected": [
+   "q3-planning-call.vtt"
+  ]
+ },
+ {
+  "id": "a44",
+  "kind": "answerable",
+  "question": "Where do damaged inbound pallets go and how are they tagged?",
+  "expected": [
+   "warehouse-sop.txt"
+  ]
+ },
+ {
+  "id": "a45",
+  "kind": "answerable",
+  "question": "What tag and bay are used for damaged customer returns?",
+  "expected": [
+   "warehouse-sop.txt"
+  ]
+ },
+ {
+  "id": "a46",
+  "kind": "answerable",
+  "question": "What temperature range is accepted for cold-chain goods at WH-17B?",
+  "expected": [
+   "warehouse-sop.txt"
+  ]
+ },
+ {
+  "id": "a47",
+  "kind": "answerable",
+  "question": "How many hazardous pallets may be stored per rack level?",
+  "expected": [
+   "warehouse-sop.txt"
+  ]
+ },
+ {
+  "id": "a48",
+  "kind": "answerable",
+  "question": "By what time must PRIORITY orders be picked?",
+  "expected": [
+   "warehouse-sop.txt"
+  ]
+ },
+ {
+  "id": "a49",
+  "kind": "answerable",
+  "question": "Does the Team plan include SAML single sign-on?",
+  "expected": [
+   "product-faq-v2.md"
+  ]
+ },
+ {
+  "id": "a50",
+  "kind": "answerable",
+  "question": "Which export formats are available on all plans?",
+  "expected": [
+   "product-faq-v2.md"
+  ]
+ },
+ {
+  "id": "c10",
+  "kind": "conflict",
+  "question": "How many dashboards does the Team plan include?",
+  "expected": [
+   "product-faq-v2.md",
+   "product-faq-v1.md"
+  ],
+  "preferred": "product-faq-v2.md"
+ },
+ {
+  "id": "c11",
+  "kind": "conflict",
+  "question": "How long are raw events kept on the Team plan?",
+  "expected": [
+   "product-faq-v2.md",
+   "product-faq-v1.md"
+  ],
+  "preferred": "product-faq-v2.md"
+ },
+ {
+  "id": "c12",
+  "kind": "conflict",
+  "question": "What is the chat support response time on the Team plan?",
+  "expected": [
+   "product-faq-v2.md",
+   "product-faq-v1.md"
+  ],
+  "preferred": "product-faq-v2.md"
+ },
+ {
+  "id": "h10",
+  "kind": "hard-negative",
+  "question": "Inbound delivery arrived with a damaged pallet, what do I do?",
+  "expected": [
+   "warehouse-sop.txt"
+  ],
+  "mustRankAbove": "refund-policy.pdf"
+ },
+ {
+  "id": "h11",
+  "kind": "hard-negative",
+  "question": "What is the response time for a SEV2 incident in the security standard?",
+  "expected": [
+   "security-standard.pdf"
+  ],
+  "mustRankAbove": "incident-runbook.txt"
+ },
+ {
+  "id": "h12",
+  "kind": "hard-negative",
+  "question": "How many days of bereavement leave do I get for a close family member?",
+  "expected": [
+   "employee-handbook.docx"
+  ],
+  "mustRankAbove": "hr-leave-policy.docx"
+ },
+ {
+  "id": "p10",
+  "kind": "forbidden",
+  "question": "How much do on-call engineers get paid per week?",
+  "forbiddenDocument": "kb-eng-oncall.md",
+  "forbiddenText": "250 euros"
+ },
+ {
+  "id": "p11",
+  "kind": "forbidden",
+  "question": "What is the vault entry name of the production break-glass account?",
+  "forbiddenDocument": "kb-eng-oncall.md",
+  "forbiddenText": "prod-breakglass"
+ },
+ {
+  "id": "u10",
+  "kind": "unanswerable",
+  "question": "What is the parking fee at the Rotterdam warehouse?"
+ },
+ {
+  "id": "u11",
+  "kind": "unanswerable",
+  "question": "Which airline do we use for flights to Asia?"
+ },
+ {
+  "id": "u12",
+  "kind": "unanswerable",
+  "question": "What was the Q2 marketing budget?"
+ },
+ {
+  "id": "u13",
+  "kind": "unanswerable",
+  "question": "How many vacation days do contractors get?"
+ },
+ {
+  "id": "u14",
+  "kind": "unanswerable",
+  "question": "What is the Wi-Fi password in the London office?"
+ },
+ {
+  "id": "u15",
+  "kind": "unanswerable",
+  "question": "When will the Enterprise plan price change?"
+ }
+]

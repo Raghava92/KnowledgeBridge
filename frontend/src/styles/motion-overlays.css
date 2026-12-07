@@ -1,0 +1,847 @@
+:root[data-theme^='blur-'] .motion-dialog {
+  --motion-overlay-fill: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--dialog-glass-fill) var(--glass-transparency), var(--solid-fallback)),
+    transparent var(--glass-fade)
+  );
+  --motion-overlay-filter: blur(calc(16px * var(--blur-strength)));
+}
+:root[data-theme^='blur-'] .sidebar[data-peek] {
+  --motion-overlay-fill: color-mix(
+    in srgb,
+    color-mix(
+      in srgb,
+      var(--surface-sidebar-expanded) var(--glass-transparency),
+      var(--solid-fallback)
+    ),
+    transparent var(--glass-fade)
+  );
+  --motion-overlay-filter: blur(calc(16px * var(--blur-strength)));
+  --motion-overlay-edge: var(--border-hairline);
+}
+.motion-dialog:not([open]) {
+  display: none;
+}
+.thinking-panel > .dialog-content-motion {
+  max-block-size: 100%;
+  overflow: auto;
+  align-content: start;
+}
+:root[data-theme^='blur-'] .motion-dialog.thinking-panel {
+  --motion-overlay-fill: var(--blur-thinking-surface);
+}
+.motion-popup-content {
+  position: relative;
+  min-inline-size: 0;
+  min-block-size: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.scope-menu > .motion-popup-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  overflow: hidden;
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root:root [data-popup] {
+    background: var(--solid-fallback, Canvas);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  [data-popup] {
+    background: var(--solid-fallback, Canvas);
+  }
+}
+
+/* Contain leaf content without clipping floating controls or changing table layout. */
+.folder-tile,
+.thinking-steps > li {
+  contain: layout style paint;
+}
+.conversation-turn {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 64px;
+}
+
+/* Dialog scrim: a light dim, not a dark gloom (lighter still in light themes). Never blurred. */
+:root {
+  --overlay-scrim: rgb(0 0 0 / 0.1);
+}
+:root[data-color-mode='dark'] {
+  --overlay-scrim: rgb(0 0 0 / 0.26);
+}
+
+/* Dialog scroll area: inner padding so field borders and focus rings are never clipped at the start. */
+:root:root .dialog-content-motion {
+  padding: 4px;
+  margin: -4px;
+  scrollbar-gutter: auto;
+}
+
+/* Search fields in dialogs and menus: one look everywhere. The wrapper stays transparent (it is square), and the
+   rounded input carries a clearly visible fill and edge on glass in both modes. */
+:root {
+  --dialog-field-bg: rgb(255 255 255 / 0.74);
+  --dialog-field-edge: rgb(15 30 26 / 0.16);
+  --dialog-field-hover: rgb(255 255 255 / 0.9);
+}
+:root[data-color-mode='dark'] {
+  --dialog-field-bg: rgb(0 0 0 / 0.24);
+  --dialog-field-edge: rgb(255 255 255 / 0.16);
+  --dialog-field-hover: rgb(0 0 0 / 0.32);
+}
+:root:root:root :is(.motion-dialog, .palette-dialog, [data-popup]) .search-field-control {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+:root:root:root :is(.motion-dialog, .palette-dialog, [data-popup]) .search-field-control input {
+  background: var(--dialog-field-bg) !important;
+  border: 1px solid var(--dialog-field-edge) !important;
+  border-radius: 10px !important;
+  box-shadow: none !important;
+  color: var(--text-primary, var(--text));
+}
+:root:root:root
+  :is(.motion-dialog, .palette-dialog, [data-popup])
+  .search-field-control
+  input:hover {
+  background: var(--dialog-field-hover) !important;
+}
+:root:root:root
+  :is(.motion-dialog, .palette-dialog, [data-popup])
+  .search-field-control
+  input::placeholder {
+  color: var(--text-secondary, var(--muted));
+  opacity: 1;
+}
+:root:root:root :is(.motion-dialog, .palette-dialog, [data-popup]) .search-field-control > svg {
+  color: var(--text-secondary, var(--muted));
+}
+:root:root:root
+  :is(.motion-dialog, .palette-dialog, [data-popup])
+  .search-field-control
+  input:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--text-primary, var(--text)));
+  outline-offset: -1px;
+}
+
+/* Upload menu: every row spans the full width, so each highlight is the same size. */
+:root:root .file-chooser-menu .motion-popup-content {
+  display: grid;
+  gap: 2px;
+}
+:root:root .file-chooser-menu button[role='menuitem'] {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: flex-start;
+  border-radius: 8px;
+  background: transparent;
+}
+:root:root .file-chooser-menu button[role='menuitem']:is(:hover, :focus-visible) {
+  background: var(--row-hover);
+}
+:root:root .file-chooser-menu button[role='menuitem']:focus:not(:focus-visible) {
+  background: transparent;
+}
+
+/* Quick appearance menu: one compact row of icon buttons beside the theme switch. */
+/* A near-solid fill so nothing behind the menu reads through it. */
+:root:root .theme-quick-menu {
+  z-index: 90;
+  padding: 4px;
+  border-radius: 12px;
+  border: 1px solid var(--border-card, var(--line));
+  background: color-mix(in srgb, var(--solid-fallback, var(--popover)) 94%, transparent);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  box-shadow: var(--shadow-flyout);
+}
+:root:root .theme-quick-menu .motion-popup-content {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+:root:root .theme-quick-menu .button {
+  inline-size: 32px;
+  block-size: 32px;
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  padding: 0;
+}
+:root:root .theme-quick-menu .button:is([aria-checked='true']) {
+  background: var(--selection-fill, var(--row-hover));
+}
+.theme-quick-divider {
+  inline-size: 1px;
+  block-size: 20px;
+  margin-inline: 4px;
+  background: var(--divider, var(--line));
+}
+.theme-quick-size {
+  min-inline-size: 26px;
+  text-align: center;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+:root:root .theme-control {
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+}
+:root:root .theme-quick-trigger {
+  inline-size: 24px;
+  min-inline-size: 24px;
+  padding: 0;
+}
+
+/* Switches: one definition for every theme. Grey track when off, green when on, a white thumb that slides on the
+   compositor. Hover never changes the track colour. */
+:root:root:root
+  :is(
+    .switch-control,
+    [role='menuitemcheckbox'],
+    .search-options-menu button,
+    .query-options button
+  ):not(.query-mode-toggle)
+  :is(.switch-track, .search-options-switch),
+:root:root:root
+  :is(
+    .switch-control,
+    [role='menuitemcheckbox'],
+    .search-options-menu button,
+    .query-options button
+  ):not(.query-mode-toggle):not(:disabled):hover
+  :is(.switch-track, .search-options-switch) {
+  background: color-mix(in srgb, var(--text-primary, var(--text)) 24%, transparent);
+  box-shadow: none;
+  border: 0;
+  transition: background-color 140ms ease;
+}
+:root:root:root
+  :is(
+    .switch-control,
+    [role='menuitemcheckbox'],
+    .search-options-menu button,
+    .query-options button
+  )[aria-checked='true']:not(.query-mode-toggle)
+  :is(.switch-track, .search-options-switch),
+:root:root:root
+  :is(
+    .switch-control,
+    [role='menuitemcheckbox'],
+    .search-options-menu button,
+    .query-options button
+  )[aria-checked='true']:not(.query-mode-toggle):not(:disabled):hover
+  :is(.switch-track, .search-options-switch) {
+  background: #22c55e;
+}
+:root:root:root :is(.switch-track, .search-options-switch) > span.motion-switch-thumb {
+  transform: translate3d(0, 0, 0);
+  transition: transform 160ms cubic-bezier(0.2, 0, 0, 1);
+}
+:root:root:root
+  :is(.switch-track, .search-options-switch)
+  > span.motion-switch-thumb[data-checked] {
+  transform: translate3d(var(--switch-travel, 16px), 0, 0);
+}
+:root:root:root .query-mode-toggle .search-options-switch > span.motion-switch-thumb {
+  --switch-travel: 14px;
+}
+:root:root:root
+  :is(
+    .switch-control,
+    [role='menuitemcheckbox'],
+    .search-options-menu button,
+    .query-options button
+  ):not(.query-mode-toggle)
+  :is(.switch-track, .search-options-switch)
+  > span.motion-switch-thumb {
+  background: #ffffff;
+  background-image: none;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root :is(.switch-track, .search-options-switch) > span.motion-switch-thumb {
+    transition: none;
+  }
+}
+
+/* Thinking and source drawers: inner padding so the title and close button never touch the rounded corners. */
+:root:root .thinking-panel > .dialog-content-motion {
+  margin: 0;
+  padding: 0;
+}
+:root:root .thinking-panel .dialog-heading {
+  padding: 16px 16px 8px 20px;
+  margin: 0;
+}
+:root:root .thinking-panel .dialog-heading .button {
+  inline-size: 32px;
+  block-size: 32px;
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  padding: 0;
+  border-radius: 999px;
+}
+
+/* Person confirmations (Trash, sign out, reset) are compact, like every other confirmation dialog. */
+:root:root .access-editor-dialog.access-confirm-dialog[open] {
+  inline-size: min(30rem, calc(100% - 24px));
+  block-size: fit-content;
+}
+:root:root .access-confirm-dialog > .dialog-content-motion,
+:root:root .access-confirm-dialog .access-editor-form {
+  flex: 0 1 auto;
+}
+
+/* Chat and note picker dialog. */
+:root:root .picker-dialog[open] {
+  inline-size: min(28rem, calc(100% - 24px));
+}
+.picker-trigger {
+  inline-size: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: start;
+}
+.picker-trigger > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker-caption {
+  margin: 10px 4px 4px;
+  font-size: 0.75rem;
+}
+.picker-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+  max-block-size: 50dvh;
+  overflow-y: auto;
+}
+.picker-list button {
+  inline-size: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.picker-list button:is(:hover, :focus-visible) {
+  background: var(--row-hover);
+}
+.picker-list button[aria-selected='true'] {
+  background: var(--selection-fill, var(--row-hover));
+  font-weight: 600;
+}
+.picker-empty {
+  padding: 8px 10px;
+}
+
+/* Calendar and clock pickers: the chosen day or time is a solid inverse fill (white in dark, dark in light) in every
+   theme. With no date chosen yet, today gets the same fill so the calendar always shows where you are. */
+:root {
+  --fp-pick-bg: var(--text-primary, var(--text));
+  --fp-pick-ink: var(--bg-base, var(--background));
+}
+:root[data-color-mode='dark'] {
+  --fp-pick-bg: #ffffff;
+  --fp-pick-ink: #111111;
+}
+:root:root:root .fp-day[aria-pressed='true'],
+:root:root:root .fp-days[data-empty] .fp-day[data-today],
+:root:root:root .fp-col button[aria-selected='true'],
+:root:root:root .fp-col button[aria-selected='true']:hover {
+  background: var(--fp-pick-bg);
+  color: var(--fp-pick-ink);
+  box-shadow: none;
+  opacity: 1;
+  font-weight: 600;
+}
+:root:root:root .fp-day[aria-pressed='true']:hover:not(:disabled),
+:root:root:root .fp-days[data-empty] .fp-day[data-today]:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--fp-pick-bg) 88%, var(--fp-pick-ink));
+}
+
+/* Cited passages: a clearly visible highlight in both modes, and the chosen passage number is filled. */
+:root:root:root .citation-passage mark {
+  background: #ffe08a;
+  color: #1a1a1a;
+  border-radius: 4px;
+  padding: 1px 2px;
+}
+:root:root:root[data-color-mode='dark'] .citation-passage mark {
+  background: #e5b83a;
+  color: #111111;
+}
+:root:root:root .citation-quote-picker .button[aria-pressed='true'],
+:root:root:root .citation-quote-picker .button[aria-pressed='true']:hover {
+  background: var(--fp-pick-bg);
+  color: var(--fp-pick-ink);
+  font-weight: 600;
+}
+@media (forced-colors: active) {
+  :root:root:root .citation-passage mark {
+    background: Mark;
+    color: MarkText;
+  }
+  :root:root:root
+    :is(
+      .fp-day[aria-pressed='true'],
+      .fp-col button[aria-selected='true'],
+      .citation-quote-picker .button[aria-pressed='true']
+    ) {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* Settings scrolls as one page: the wheel works anywhere on it and never stops at an inner edge. The tabs scroll with
+   the page (no pinned band behind them). */
+:root:root .content-canvas > main > .settings-page {
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+}
+:root:root .settings-layout {
+  overflow: visible;
+  min-height: 0;
+}
+:root:root .settings-content {
+  overflow: visible;
+  overscroll-behavior: auto;
+  min-height: 0;
+}
+:root:root:root .settings-navigation {
+  position: static;
+  background: transparent;
+  box-shadow: none;
+}
+:root:root .settings-content [data-setting] {
+  scroll-margin-block: 24px;
+}
+
+/* Hover: the highlight appears at once and fades out in 90 ms, so moving across a list never leaves trailing ghost
+   highlights. Shadows switch without animating (an animated shadow repaints every frame on glass); only the press
+   scale animates. */
+:root:root
+  :is(
+    button,
+    a,
+    summary,
+    .select-trigger,
+    .select-option,
+    [role='option'],
+    [role='menuitem'],
+    .navigation a,
+    .sidebar-utility,
+    .card,
+    .integration-card,
+    .settings-card,
+    .productivity-card,
+    .bookmark-card,
+    .security-card,
+    .folder-tile,
+    tr
+  ) {
+  transition-property: background-color, border-color, color, opacity, transform;
+  transition-duration: 90ms, 90ms, 90ms, 90ms, 160ms;
+  transition-timing-function: ease-out, ease-out, ease-out, ease-out, cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root:root
+  :is(
+    button,
+    a,
+    summary,
+    .select-trigger,
+    .select-option,
+    [role='option'],
+    [role='menuitem'],
+    .navigation a,
+    .sidebar-utility,
+    .card,
+    .integration-card,
+    .settings-card,
+    .productivity-card,
+    .bookmark-card,
+    .security-card,
+    .folder-tile,
+    tr
+  ):hover {
+  transition-duration: 0ms, 0ms, 0ms, 0ms, 160ms;
+}
+:root:root .button:not(:disabled):not([role='switch']):active {
+  transition-duration: 0ms, 0ms, 0ms, 0ms, 70ms;
+}
+:root:root :is(.switch-track, .search-options-switch) {
+  transition: background-color 140ms ease;
+}
+
+/* Tooltips: a crisp near-solid bubble with no backdrop blur (one less GPU layer per hover), fading in on the
+   compositor. */
+:root:root:root .app-tooltip {
+  background: color-mix(in srgb, var(--solid-fallback, var(--popover)) 96%, transparent);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  opacity: 1;
+  transition: opacity 90ms ease-out;
+  @starting-style {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root .app-tooltip {
+    transition: none;
+  }
+}
+
+/* Palette dialogs (Universal search, Add sources): one native <dialog> animated purely in CSS. The surface, border,
+   shadow and blur are all on this one element, so they open and close together on the compositor. */
+:root:root:root dialog.palette-dialog {
+  position: fixed;
+  inset: 0;
+  margin: 12dvh auto auto;
+  inline-size: min(var(--palette-width, 40rem), calc(100% - 24px));
+  max-inline-size: none;
+  max-block-size: min(36rem, calc(100dvh - 12dvh - 24px));
+  block-size: fit-content;
+  box-sizing: border-box;
+  padding: 14px 16px 16px;
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+  overflow: hidden;
+  border: 1px solid var(--border-card, var(--line));
+  border-radius: 18px;
+  color: var(--text-primary, var(--text));
+  background: var(--palette-fill, var(--popover));
+  box-shadow: var(--shadow-flyout, var(--shadow-overlay));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+}
+:root:root:root dialog.palette-dialog[open] {
+  display: flex;
+}
+:root:root:root dialog.palette-dialog::backdrop {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root[data-theme^='blur-'] dialog.palette-dialog {
+  --palette-fill: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--dialog-glass-fill) var(--glass-transparency), var(--solid-fallback)),
+    transparent var(--glass-fade)
+  );
+}
+@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+  :root:root:root[data-theme^='blur-'] dialog.palette-dialog {
+    -webkit-backdrop-filter: blur(calc(16px * var(--blur-strength)));
+    backdrop-filter: blur(calc(16px * var(--blur-strength)));
+  }
+}
+@media (forced-colors: active) {
+  :root:root:root dialog.palette-dialog {
+    border-color: CanvasText;
+    background: Canvas;
+  }
+}
+.palette-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex: none;
+}
+.palette-heading h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+.palette-heading .button {
+  inline-size: 32px;
+  block-size: 32px;
+  min-inline-size: 32px;
+  min-block-size: 32px;
+  padding: 0;
+  border-radius: 999px;
+}
+:root:root:root dialog.palette-dialog.source-picker-dialog {
+  --palette-width: 46rem;
+}
+:root:root:root dialog.palette-dialog .search-palette {
+  min-block-size: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+:root:root:root dialog.palette-dialog .search-palette .search-field {
+  margin: 0;
+}
+:root:root:root dialog.palette-dialog .search-palette-results {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  max-block-size: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+:root:root:root dialog.palette-dialog .composer-panel-content {
+  flex: 1 1 auto;
+  min-block-size: 0;
+}
+
+/* Lists: rounded rows with room to breathe, a rounded unread marker instead of a square edge, and the pager under the
+   list it pages. */
+:root:root .notice-list {
+  gap: 6px;
+}
+:root:root .notice-row {
+  position: relative;
+  border-bottom: 0;
+  border-radius: 12px;
+  padding: 14px 16px;
+  box-shadow: none;
+  background: transparent;
+}
+:root:root .notice-row:hover {
+  background: var(--row-hover, color-mix(in srgb, var(--text) 6%, transparent));
+}
+:root:root .notice-row[data-unread='true'] {
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: none;
+}
+:root:root .notice-row[data-unread='true']::before {
+  content: '';
+  position: absolute;
+  inset-block: 14px;
+  inset-inline-start: 5px;
+  inline-size: 3px;
+  border-radius: 3px;
+  background: var(--text);
+}
+:root:root :is(.list-pager, .notebook-pager) {
+  display: flex;
+  justify-content: flex-end;
+  margin-block-start: 12px;
+}
+:root:root .notebook-list {
+  gap: 4px;
+  margin-block-start: 4px;
+}
+:root:root .notebook-row {
+  padding: 10px 8px;
+  border-bottom: 0;
+  border-radius: 12px;
+}
+:root:root .notebook-row:hover {
+  background: var(--row-hover, color-mix(in srgb, var(--text) 6%, transparent));
+}
+:root:root .notebook-row > .history-item-actions {
+  gap: 4px;
+}
+:root:root .history-list {
+  gap: 4px;
+}
+:root:root :is(.history-toolbar, .bulk) {
+  margin-block-end: 4px;
+}
+:root:root .bulk-actions .button-icon {
+  inline-size: 36px;
+  block-size: 36px;
+  min-inline-size: 36px;
+}
+/* Page rhythm: sections are 20px apart (scales with the Element spacing setting). */
+:root:root:root .page-stack,
+:root:root:root .content-canvas > main > .page-stack {
+  gap: var(--space-5);
+}
+/* One highlight per row: the inner link of a Notebook or History row does not draw its own box on hover. */
+:root:root:root
+  :is(.notebook-row, .history-list > li)
+  > :is(a, .notebook-main):is(:hover, :focus-visible) {
+  background: transparent;
+  box-shadow: none;
+}
+
+/* Knowledge selection in Blur Light uses the same neutral selection fill as every other list (no tint). */
+:root[data-theme='blur-light'] {
+  --blur-knowledge-selection: var(--selection-row-bg);
+}
+
+/* Secret boxes: the eye button sits inside the right edge of the field. */
+.password-input {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+}
+.password-input > input {
+  inline-size: 100%;
+  box-sizing: border-box;
+  padding-inline-end: 44px;
+}
+.password-input > input::-ms-reveal {
+  display: none;
+}
+.password-reveal {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 4px;
+  margin-block: auto;
+  inline-size: 34px;
+  block-size: 34px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted, currentColor);
+  cursor: pointer;
+}
+.password-reveal:hover:not(:disabled) {
+  background: var(--row-hover, color-mix(in srgb, currentColor 10%, transparent));
+  color: var(--text-primary, var(--text));
+}
+.password-reveal:focus-visible {
+  outline: 2px solid var(--focus-ring, var(--text-primary, var(--text)));
+  outline-offset: -2px;
+}
+.password-reveal:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.password-reveal svg {
+  inline-size: 20px;
+  block-size: 20px;
+}
+
+/* No scroll "cage": the page scrolls right up to the top edge of the window. The corner controls (theme switch, chat
+   Export) float above it instead of taking a band of their own, and the bottom gap is inside the scroller too. */
+:root:root .content-canvas {
+  position: relative;
+  padding-block-end: 0;
+}
+:root:root .workspace-corners {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  padding-inline: inherit;
+  z-index: 30;
+  pointer-events: none;
+}
+:root:root .workspace-corners > * {
+  pointer-events: auto;
+}
+:root:root .content-canvas > main {
+  padding-block: 56px calc(12px + var(--space-4));
+}
+.workspace-leading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+}
+.workspace-leading-slot {
+  display: contents;
+}
+
+/* The chat's Export in the top-left corner: no box, blended in like the theme switch. */
+:root:root:root .chat-export-corner .export-menu > summary.select-trigger {
+  background: transparent;
+  border: 0;
+  box-shadow: none !important;
+  min-inline-size: 0;
+  padding-inline: 10px;
+  gap: 6px;
+}
+:root:root:root .chat-export-corner .export-menu > summary.select-trigger:hover,
+:root:root:root .chat-export-corner .export-menu[open] > summary.select-trigger {
+  background: var(--row-hover, color-mix(in srgb, currentColor 8%, transparent));
+}
+
+/* Actions menus: one compact size everywhere (single-line labels, like the Knowledge file menu). */
+:root:root:root .action-hub .motion-popup-content > button {
+  max-inline-size: none;
+  min-inline-size: 3.5rem;
+  min-block-size: 52px;
+  padding: 6px 10px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+:root:root:root .action-hub .action-hub-label {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Table cells and list rows switch their hover colour at once too, so no trail follows a fast pointer. */
+:root:root :is(td, th, li, .select-option, .folder-tile, [data-active]) {
+  transition-property: background-color, border-color, color, opacity;
+  transition-duration: 90ms;
+  transition-timing-function: ease-out;
+}
+:root:root :is(tr, li, .folder-grid-item):hover > :is(td, .folder-tile),
+:root:root :is(td, th, li, .select-option, .folder-tile, [data-active]):hover {
+  transition-duration: 0ms;
+}
+
+/* Analytics history: the way back is its own button on the right, above the period picker and Export. */
+.ax-history-actions {
+  display: flex;
+  justify-content: flex-end;
+}
+
+/* AI models: Defaults & pricing opens as a wide dialog. */
+:root:root .model-defaults-dialog[open] {
+  inline-size: min(60rem, calc(100% - 24px));
+}
+:root:root .model-defaults-dialog .mdl-defaults {
+  display: grid;
+  gap: var(--space-4);
+}
+
+/* Scrolling: a pinned transparent shield takes the pointer while the page moves (see AppShell), so hover does not repaint
+   every row; only the shield restyles when scrolling starts or stops. */
+.scroll-shield {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 0;
+  z-index: 60;
+  pointer-events: none;
+  animation: none !important;
+}
+.scroll-shield::before {
+  content: '';
+  position: absolute;
+  inset-inline: 0;
+  inset-block-start: 0;
+  block-size: 100dvh;
+  pointer-events: none;
+}
+#main-content[data-scrolling] > .scroll-shield::before {
+  pointer-events: auto;
+}
+
+/* Variable fonts with an optical-size axis (Allo, Literata, Newsreader…) adapt their shapes to the text size. */
+:root {
+  font-optical-sizing: auto;
+}

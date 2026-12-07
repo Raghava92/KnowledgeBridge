@@ -1,0 +1,130 @@
+name: ci
+
+# Every push and pull request: backend tests against PostgreSQL, the web app (types, lint, unit, production budget,
+# browser tests), both SDKs, and the containers (build all four images, start them together, check they answer).
+# Actions are pinned to full commit SHAs; Dependabot (.github/dependabot.yml) proposes new pins weekly.
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: kb
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: knowledgebridge_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U kb" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DB_URL: jdbc:postgresql://127.0.0.1:5432/knowledgebridge_test
+      DB_TEST_URL: jdbc:postgresql://127.0.0.1:5432/knowledgebridge_test
+      DB_USER: kb
+      DB_PASSWORD: ci-only-password
+      # Throw-away values: the integration tests mock GBrain and OpenRouter, so no real service or secret is used.
+      GBRAIN_URL: http://127.0.0.1:3131/mcp
+      GBRAIN_TOKEN: ci-placeholder
+      GBRAIN_TOKEN_KB_ENG: ci-placeholder
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Backend tests
+        run: mvn -B -f backend/pom.xml verify
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      - name: Production appearance and sign-in JavaScript budget
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test --config playwright.release.config.ts
+      - name: Browser tests
+        run: npx playwright test
+
+  sdks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: TypeScript SDK
+        working-directory: sdk/typescript
+        run: npm ci && npm run build && npm test
+      - name: Python SDK
+        working-directory: sdk/python
+        run: python -m unittest discover -s tests -v
+
+  containers:
+    runs-on: ubuntu-latest
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The one-command start reports the tools it found
+        run: bash start.sh --check
+      - name: The one-command start writes fresh settings, builds and starts all four containers
+        run: bash start.sh
+      - name: The settings file holds new random values and no empty secrets
+        run: |
+          for name in DB_PASSWORD KB_SECRET_KEY KB_SETUP_TOKEN; do
+            grep -Eq "^${name}=.{20,}$" deploy/docker/.env
+          done
+      - name: The web front end serves the app and forwards the health check
+        run: |
+          curl -fsSk https://localhost/ | grep -q '<div id="root">'
+          curl -fsSk https://localhost/actuator/health | grep -q UP
+          curl -fsSk -o /dev/null -w '%{http_code}\n' https://localhost/api/session | grep -Eq '^(200|401)$'
+      - name: Caching after a deploy (index.html is re-checked, hashed files are kept a year)
+        run: |
+          headers() { curl -fsSk -H 'Accept-Encoding: gzip' -D - -o /dev/null "$1"; }
+          headers https://localhost/ | grep -iq '^cache-control: no-cache'
+          asset="$(curl -fsSk https://localhost/ | grep -oE '/assets/[^"]+\.js' | head -1)"
+          headers "https://localhost$asset" | grep -iq '^cache-control: public, max-age=31536000, immutable'
+          headers "https://localhost$asset" | grep -iq '^content-encoding: gzip'
+      - name: Logs when something failed
+        if: failure()
+        run: docker compose -f deploy/docker/compose.yml --env-file deploy/docker/.env logs --tail 200
+      - name: Stop
+        if: always()
+        run: docker compose -f deploy/docker/compose.yml --env-file deploy/docker/.env down -v
+
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Local configuration must never be committed
+        run: |
+          if git ls-files | grep -E '(^|/)(local\.properties|\.env)$'; then echo 'a local settings file is tracked'; exit 1; fi

@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+playwright-report
+test-results
+.agent-state
+.sentry-native
+.npm-cache
+package-lock.json

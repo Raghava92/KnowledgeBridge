@@ -1,0 +1,2775 @@
+/*
+ * Loaded last. One source of truth for: floating-surface opacity per theme, the colour language (green switches,
+ * white or black accents), the normal Dark base, overlay motion (dialogs, menus, sidebar), thin overlay scrollbars,
+ * compact actions menus, hover feedback and the Collections tab row. Only opacity and transform ever animate here.
+ */
+
+/* ---------- 1. Floating surfaces: 100 % opaque whenever Blur is off ---------- */
+:root:root:root:not([data-theme^='blur-']) {
+  --overlay-solid: #ffffff;
+}
+:root:root:root[data-theme='microsoft-dark'] {
+  --overlay-solid: #2a2e2f;
+}
+:root:root:root:not([data-theme^='blur-']) {
+  --surface-flyout-acrylic: var(--overlay-solid);
+  --popover: var(--overlay-solid);
+}
+/* Dialogs, search panels, menus, dropdowns and the export list: solid fill, no blur. */
+/* The [open] entry keeps this rule above the open-dialog glass rule below; the plain entry covers closed dialogs too. */
+:root:root:root:not([data-theme^='blur-'])
+  :is(
+    .app-dialog.motion-dialog[open],
+    .app-dialog.motion-dialog,
+    dialog.palette-dialog,
+    [data-popup],
+    .workspace > .sidebar.surface[data-peek]
+  ) {
+  background: var(--overlay-solid);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Blur themes: a menu that opens inside a dialog cannot blur through the dialog's own glass, so it gets the same
+   frosted surface at near-solid strength instead of a see-through fill. */
+:root:root:root[data-theme^='blur-'] dialog [data-popup] {
+  background: color-mix(in srgb, var(--solid-fallback) 96%, transparent);
+}
+
+/* ---------- 1b. Overlay motion: CSS only, opacity and transform only ----------
+   Dialogs and search panels fade and rise 6 px in over 150 ms when shown (@starting-style). On close the script keeps
+   the dialog open, marks it data-state="closing" for the 100 ms fade-out and closes it after, so its size, fill and
+   edge never change mid-exit. Menus and dropdowns fade in over 120 ms and close at once. Nothing springs or scales. */
+:root:root:root :is(.app-dialog.motion-dialog, dialog.palette-dialog) {
+  animation: none;
+}
+:root:root:root .app-dialog.motion-dialog {
+  isolation: isolate;
+  overflow: visible;
+}
+:root:root:root :is(.app-dialog.motion-dialog, dialog.palette-dialog)[open] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 150ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 150ms cubic-bezier(0.16, 1, 0.3, 1);
+  @starting-style {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+}
+:root:root:root .app-dialog.motion-dialog[open] {
+  background: var(--motion-overlay-fill, var(--surface-flyout-acrylic));
+  border: 1px solid var(--motion-overlay-edge, var(--border-card));
+  box-shadow: var(--motion-overlay-shadow, var(--shadow-flyout));
+  -webkit-backdrop-filter: var(--motion-overlay-filter, var(--flyout-blur));
+  backdrop-filter: var(--motion-overlay-filter, var(--flyout-blur));
+}
+:root:root:root .app-dialog.motion-dialog[data-drawer='right'][open] {
+  @starting-style {
+    opacity: 0;
+    transform: translate3d(16px, 0, 0);
+  }
+}
+:root:root:root .app-dialog.motion-dialog[data-drawer='left'][open] {
+  @starting-style {
+    opacity: 0;
+    transform: translate3d(-16px, 0, 0);
+  }
+}
+:root:root:root :is(.app-dialog.motion-dialog, dialog.palette-dialog)[open][data-state='closing'] {
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  pointer-events: none;
+  transition-duration: 100ms;
+  transition-timing-function: cubic-bezier(0.5, 0, 0.75, 0);
+}
+:root:root:root .app-dialog.motion-dialog[data-drawer='right'][open][data-state='closing'] {
+  transform: translate3d(16px, 0, 0);
+}
+:root:root:root .app-dialog.motion-dialog[data-drawer='left'][open][data-state='closing'] {
+  transform: translate3d(-16px, 0, 0);
+}
+:root:root:root :is(.app-dialog.motion-dialog, dialog.palette-dialog)::backdrop {
+  background-color: transparent;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  animation: none;
+}
+:root:root:root :is(.app-dialog.motion-dialog, dialog.palette-dialog)[open]::backdrop {
+  background-color: var(--overlay-scrim, rgb(0 0 0 / 0.18));
+  transition: background-color 150ms ease-out;
+  @starting-style {
+    background-color: transparent;
+  }
+}
+:root:root:root
+  :is(.app-dialog.motion-dialog, dialog.palette-dialog)[open][data-state='closing']::backdrop {
+  background-color: transparent;
+  transition-duration: 100ms;
+}
+
+/* Menus, dropdowns and pickers paint themselves and fade in; the inner wrapper scrolls only when it must. */
+:root:root:root [data-popup] {
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  transition: none;
+  animation: kb-popup-in 120ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+:root:root:root .scope-menu[data-popup] {
+  display: flex;
+}
+:root:root:root [data-popup]:is([data-above='true'], [data-above='']) {
+  animation-name: kb-popup-in-above;
+}
+:root:root:root [data-popup] > .motion-popup-content {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: auto;
+}
+@keyframes kb-popup-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0);
+  }
+}
+@keyframes kb-popup-in-above {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
+  }
+}
+
+/* The expanded sidebar panel: painted on the sidebar itself and slid in once; it closes at once. */
+:root:root:root .workspace > .sidebar.surface[data-peek] {
+  opacity: 1;
+  background: var(--motion-overlay-fill, var(--surface-flyout-acrylic));
+  border-color: var(--motion-overlay-edge, var(--border-card));
+  box-shadow: var(--shadow-flyout);
+  -webkit-backdrop-filter: var(--motion-overlay-filter, var(--flyout-blur));
+  backdrop-filter: var(--motion-overlay-filter, var(--flyout-blur));
+  transform: none;
+  transition: none;
+  overflow: visible;
+  animation: kb-peek-in 160ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes kb-peek-in {
+  from {
+    opacity: 0.4;
+    transform: translate3d(-12px, 0, 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root
+    :is(.app-dialog.motion-dialog, dialog.palette-dialog):is(
+      *,
+      [open],
+      [open][data-state='closing']
+    ),
+  :root:root:root
+    :is(.app-dialog.motion-dialog, dialog.palette-dialog):is(
+      *,
+      [open],
+      [open][data-state='closing']
+    )::backdrop {
+    transition: none;
+  }
+  :root:root:root :is([data-popup], .workspace > .sidebar.surface[data-peek]) {
+    animation: none;
+  }
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root:root:root .app-dialog.motion-dialog[open] {
+    background: var(--solid-fallback, Canvas);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* ---------- 2. Normal Dark: #1F2223 base with stepped surfaces ---------- */
+:root:root:root[data-theme='microsoft-dark'] {
+  --bg-mica-base: #1f2223;
+  --solid-fallback: #1f2223;
+  --bg-mica-ambient-blur:
+    radial-gradient(ellipse 65% 55% at 12% 10%, rgb(255 255 255 / 0.035) 0%, transparent 72%),
+    linear-gradient(145deg, #222526 0%, #1f2223 52%, #1c1f20 100%);
+  --surface-sidebar-rail: rgb(27 30 31 / 0.92);
+  --surface-card: #262a2b;
+  --surface-card-subtle: #242829;
+  --surface-card-secondary: #2a2e2f;
+  --surface-card-hover: #2d3132;
+  --surface-input: #2a2e2f;
+  --surface-composer: #262a2b;
+  --control-bg: #2d3132;
+  --control-bg-hover: #353a3b;
+  --control-bg-active: #282c2d;
+}
+
+/* ---------- 3. Colour language: white accents in the dark themes, #111111 in the light ones ---------- */
+:root:root:root[data-theme='microsoft-dark'],
+:root:root:root[data-theme='blur-dark'] {
+  --accent-primary: #ffffff;
+  --accent-primary-hover: #f0f0f0;
+  --accent-primary-active: #dadada;
+  --accent-on-primary: #111111;
+}
+:root:root:root[data-theme='blur-dark'] {
+  --readable-accent: #ffffff;
+  --blur-primary-fill: #ffffff;
+  --blur-primary-ink: #111111;
+  --blur-primary-hover: #e6e6e6;
+}
+:root:root:root:not([data-theme]),
+:root:root:root[data-theme='microsoft-light'],
+:root:root:root[data-theme='blur-light'] {
+  --accent-primary: #111111;
+  --accent-primary-hover: #262a32;
+  --accent-primary-active: #000000;
+  --accent-on-primary: #ffffff;
+}
+:root:root:root[data-theme='blur-light'] {
+  --readable-accent: #111111;
+  --blur-primary-fill: #111111;
+  --blur-primary-ink: #ffffff;
+  --blur-primary-hover: #262a32;
+}
+
+/* ---------- 4. Thin scrollbars (Fluent style), always shown ---------- */
+/* Chromium ignores ::-webkit-scrollbar wherever scrollbar-width or scrollbar-color is set, so no rule sets them and the
+   thin, rounded, arrow-less bar below is drawn instead. The thumb is always visible, wherever the pointer is, so people
+   can see where they are on a page and how much is left; it darkens and widens under the pointer. Main keeps its stable
+   gutter, so content never shifts under the bar. */
+@supports selector(::-webkit-scrollbar) {
+  /* width/height, not inline-size: Chromium sizes the scrollbar only from the physical properties. */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+    background: transparent;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
+  }
+  ::-webkit-scrollbar-thumb {
+    min-height: 32px;
+    border: 3px solid transparent;
+    border-radius: 999px;
+    background-color: color-mix(in srgb, var(--text-primary, var(--text)) 30%, transparent);
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover,
+  ::-webkit-scrollbar-thumb:active {
+    border-width: 2px;
+    background-color: color-mix(in srgb, var(--text-primary, var(--text)) 50%, transparent);
+  }
+}
+/* The page scrollbar has a faint track, so its full length is visible too. The track stops short of the theme switch at
+   the top and the Do not disturb button at the bottom, so it never sits under either. */
+#main-content::-webkit-scrollbar-track {
+  margin-block: 52px 64px;
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background-clip: padding-box;
+  background-color: color-mix(in srgb, var(--text-primary, var(--text)) 7%, transparent);
+}
+@supports not selector(::-webkit-scrollbar) {
+  :root:root:root * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in srgb, var(--text-primary, var(--text)) 28%, transparent)
+      transparent;
+  }
+}
+@media (forced-colors: active) {
+  ::-webkit-scrollbar-thumb {
+    background-color: CanvasText;
+  }
+}
+
+/* ---------- 5. Actions menus: one compact vertical list everywhere ---------- */
+:root:root:root .overflow-menu-list.action-hub {
+  display: block;
+  padding: 4px;
+  inline-size: max-content;
+  min-inline-size: 10rem;
+  max-inline-size: min(17.5rem, calc(100dvw - 16px));
+  scroll-snap-type: none;
+  overflow: auto;
+}
+:root:root:root .action-hub > .motion-popup-content {
+  display: grid;
+  gap: 1px;
+  scroll-snap-type: none;
+}
+:root:root:root .action-hub .motion-popup-content > button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  inline-size: 100%;
+  min-inline-size: 0;
+  max-inline-size: none;
+  min-block-size: 32px;
+  padding: 5px 12px 5px 8px;
+  border-radius: 6px;
+  font-size: 0.875rem;
+  font-weight: 400;
+  line-height: 1.25;
+  text-align: start;
+  white-space: nowrap;
+  scroll-snap-align: none;
+}
+:root:root:root .action-hub .action-hub-icon svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+:root:root:root .action-hub .action-hub-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+:root:root:root .action-hub .motion-popup-content > button[data-danger] {
+  color: var(--danger-text);
+}
+@media (pointer: coarse) {
+  :root:root:root .action-hub .motion-popup-content > button {
+    min-block-size: 40px;
+  }
+}
+
+/* ---------- 6. Hover and press feedback ----------
+   Rows in lists, menus, tabs and the sidebar change colour instantly, so nothing trails a pointer gliding across them.
+   Standalone buttons, fields and cards fade colour over 90 ms. Nothing lifts, scales or moves on hover or press, and
+   only colours change, so hovering never creates layers or layout work. */
+:root:root:root
+  :is(
+    .select-option,
+    .menu-row,
+    [role='option'],
+    [role='menuitem'],
+    [role='menuitemradio'],
+    [role='menuitemcheckbox'],
+    [role='tab'],
+    .pivot-tabs .button,
+    .navigation a,
+    .sidebar .button,
+    .settings-categories .button,
+    .export-option,
+    .overflow-menu-list button,
+    .scope-picks button,
+    .file-chooser-menu button,
+    td,
+    th,
+    li,
+    .folder-tile,
+    .notebook-row,
+    [data-active]
+  ) {
+  transition: none;
+}
+:root:root:root
+  :is(
+    .button,
+    .select-trigger,
+    input,
+    textarea,
+    .search-field-control,
+    .integration-card,
+    .model-card,
+    .card
+  ) {
+  transition-property: background-color, border-color, color, box-shadow;
+  transition-duration: 90ms;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+:root:root:root:root
+  :is(.button, .select-trigger, .thinking-trace, .integration-card, .folder-tile):is(
+    *,
+    :hover,
+    :active,
+    :focus-visible
+  ) {
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root :is(.button, .select-trigger, input, textarea, .search-field-control) {
+    transition-duration: 0ms;
+  }
+}
+
+/* Overlays never inherit the chat box's text cursor (the Add sources panel sits inside that form). */
+:root:root:root :is(.app-dialog, dialog.palette-dialog, [data-popup]) {
+  cursor: auto;
+}
+
+/* ---------- 7. Collections: the New button shares the tab row, at its right end ---------- */
+.tabs-with-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-inline-size: 0;
+}
+.tabs-with-actions > :first-child {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+}
+.tab-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: none;
+}
+.tab-actions:empty {
+  display: none;
+}
+/* The tab underline spans the tabs only and stops before the action; the row is the same height on every tab. */
+:root:root:root .tabs-with-actions {
+  align-items: center;
+  min-block-size: 48px;
+  box-shadow: none;
+}
+:root:root:root .tabs-with-actions > .pivot-tabs {
+  flex: 0 1 auto;
+  width: auto;
+  inline-size: auto;
+  max-inline-size: 100%;
+}
+:root:root:root .tabs-with-actions > .tab-actions {
+  margin-inline-start: auto;
+  padding: 0;
+}
+:root:root:root .tab-actions .button {
+  min-block-size: 34px;
+  block-size: 34px;
+  padding-block: 0;
+  padding-inline: 12px 14px;
+}
+:root:root:root .saved-intro {
+  margin: 0;
+}
+@media (max-width: 640px) {
+  .tabs-with-actions {
+    flex-wrap: wrap;
+  }
+  .tab-actions {
+    margin-inline-start: auto;
+  }
+}
+
+/* Requests: the title on the left, Delete at the right end of the same line; the update controls end on the right. */
+:root:root .request-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+:root:root .request-card-head > h2 {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  margin: 0;
+}
+:root:root .request-card-head > .button {
+  flex: none;
+  margin-inline-start: auto;
+}
+
+/* ---------- 8. Chat Export in the top-left corner opens to the right, inside the window ---------- */
+:root:root:root .chat-export-corner .export-control {
+  position: relative;
+}
+:root:root:root .chat-export-corner .export-options {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+}
+
+/* Settings → Shortcuts: one small heading per group. */
+.shortcut-group > h3 {
+  margin: var(--space-4, 16px) 0 var(--space-2, 8px);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--text-secondary, var(--muted));
+}
+:root:root:root .shortcut-group .settings-information {
+  display: grid;
+  gap: 0;
+}
+:root:root:root .shortcut-group .settings-information > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  min-block-size: 40px;
+  padding: 6px 4px;
+  margin: 0;
+  border: 0;
+  border-block-end: 1px solid var(--divider);
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+:root:root:root .shortcut-group .settings-information > div:last-child {
+  border-block-end: 0;
+}
+/* Light modes give information rows boxed cards elsewhere; shortcut rows stay plain lines as in dark mode. */
+:root:root:root[data-color-mode='light'] .shortcut-group .settings-information > div {
+  border: 0 !important;
+  border-block-end: 1px solid var(--divider) !important;
+  border-radius: 0;
+  background: none !important;
+}
+:root:root:root[data-color-mode='light'] .shortcut-group .settings-information > div:last-child {
+  border-block-end: 0 !important;
+}
+:root:root:root .shortcut-group .settings-information :is(dt, dd) {
+  margin: 0;
+}
+:root:root:root .shortcut-group .settings-information dd {
+  flex: none;
+}
+
+/* ---------- 9. Knowledge list: grid rows that are laid out and repainted on their own ----------
+   The markup stays a table (with explicit roles), but table rows cannot take containment, so each row is laid out as a
+   grid with the same column widths the table used. No row has a blur, filter or heavy shadow.
+   Measured (64 rows, 14 wheel steps): containment alone cut main-thread task time from about 74 ms to 57 ms with no
+   layout work, while content-visibility: auto raised style work from about 5 ms to 30 ms and layout from about 1 ms to
+   12 ms (each row entering the screen is laid out on the spot), so rows and folder tiles are not skipped. */
+:root:root:root .knowledge-table--roster {
+  --roster-columns: minmax(210px, 1fr) 20% 7.5rem 8rem 184px;
+  display: block;
+  min-inline-size: max(820px, 51.25rem);
+  border-spacing: 0;
+}
+:root:root:root .knowledge-table--roster[data-selectable] {
+  --roster-columns: 44px minmax(210px, 1fr) 20% 7.5rem 8rem 184px;
+}
+:root:root:root .knowledge-table--roster > :is(thead, tbody) {
+  display: block;
+}
+:root:root:root .knowledge-table--roster > :is(thead, tbody) > tr {
+  display: grid;
+  grid-template-columns: var(--roster-columns);
+}
+:root:root:root .knowledge-table--roster > :is(thead, tbody) > tr > :is(th, td) {
+  display: block;
+  min-inline-size: 0;
+  max-inline-size: none;
+  inline-size: auto;
+}
+:root:root:root .knowledge-table--roster > tbody > tr[data-knowledge-id] {
+  margin-block-start: 3px;
+  content-visibility: visible;
+  contain: layout style paint;
+}
+:root:root:root .knowledge-table--roster > tbody > tr.knowledge-entities-row {
+  grid-template-columns: minmax(0, 1fr);
+}
+:root:root:root .knowledge-table--roster > tbody > tr.knowledge-entities-row > td {
+  grid-column: 1 / -1;
+}
+
+/* Folder tiles: laid out on their own, never skipped (see the measurement above). */
+:root:root:root .folder-grid-item {
+  content-visibility: visible;
+  contain: layout style;
+}
+
+/* Knowledge status badges in the light themes: the shared success and danger text colours measured 4.36:1 and 4.31:1
+   on the badge fills, under the 4.5:1 minimum for small text; these shades of the same hues measure 5.1:1 and 5.5:1. */
+:root:root:root[data-color-mode='light'] .status-badge.status-completed {
+  color: #0e700e;
+}
+:root:root:root[data-color-mode='light'] .status-badge.status-failed {
+  color: #a4262c;
+}
+
+/* Requests filters: the search box and the status dropdown share one height that grows with the text size (a later
+   fixed 36 px height had left the dropdown short at larger text sizes while the search box grew). */
+:root:root:root .request-filters {
+  --request-control-height: max(36px, calc(1.4rem + 12px));
+}
+:root:root:root .request-filters :is(.search-field-control input, .select-trigger) {
+  block-size: var(--request-control-height);
+  min-block-size: var(--request-control-height);
+}
+@media (pointer: coarse) {
+  :root:root:root .request-filters {
+    --request-control-height: max(48px, calc(1.4rem + 12px));
+  }
+}
+
+/* ---------- 17. Tags on a sent question, the work-in-progress bar and the gap request button ---------- */
+:root:root:root .turn-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 4px 0 2px;
+  padding: 0;
+  list-style: none;
+}
+:root:root:root .turn-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-inline-size: 100%;
+  padding: 2px 10px 2px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--field), var(--text) 6%);
+  color: var(--text);
+  font-size: var(--text-small);
+}
+:root:root:root .turn-tag > svg {
+  inline-size: 16px;
+  block-size: 16px;
+  flex: none;
+  color: var(--muted);
+}
+:root:root:root .turn-tag > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-inline-size: 260px;
+}
+/* The upload and transcription bar floats over page content, so it never lets that content show through. */
+:root:root:root:not([data-theme^='blur-']) .activity-panel {
+  background: var(--overlay-solid);
+  isolation: isolate;
+}
+:root:root:root[data-theme^='blur-'] .activity-panel {
+  background: color-mix(in srgb, var(--solid-fallback) 96%, transparent);
+  isolation: isolate;
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+}
+/* Request missing knowledge sits on its own line with its full padding, never squeezed or clipped at the start. */
+:root:root:root .turn-response .page-stack > a.button.button-secondary {
+  justify-self: start;
+  align-self: start;
+  inline-size: auto;
+  margin-inline: 0;
+  padding-inline: 16px;
+  overflow: visible;
+}
+
+/* ---------- 18. Plugins › Channels, Connectors and Developers: sub-tabs, then cards of rows with controls on the right ---------- */
+:root:root:root .plugin-tab {
+  display: grid;
+  gap: var(--space-4);
+  min-inline-size: 0;
+}
+:root:root:root .plugin-section-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+:root:root:root .plugin-section-title {
+  display: grid;
+  gap: 4px;
+  flex: 1 1 320px;
+  min-inline-size: 0;
+}
+:root:root:root .plugin-section-title p {
+  margin: 0;
+  max-inline-size: 72ch;
+}
+:root:root:root .plugin-section-action {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+:root:root:root .plugin-rows {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+:root:root:root .plugin-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: 10px var(--space-4);
+}
+:root:root:root .plugin-row + .plugin-row {
+  border-block-start: 1px solid var(--line);
+}
+:root:root:root .plugin-row-icon {
+  display: grid;
+  place-items: center;
+  inline-size: 34px;
+  block-size: 34px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--text);
+}
+:root:root:root .plugin-row-icon:has(> .item-icon) {
+  background: none;
+}
+:root:root:root .plugin-row-text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+:root:root:root .plugin-row-text strong {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+:root:root:root .plugin-row-text small {
+  color: var(--muted);
+  font-size: var(--text-small);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+:root:root:root .plugin-row-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+:root:root:root .plugin-row-below {
+  grid-column: 2 / -1;
+  min-inline-size: 0;
+}
+:root:root:root .plugin-inline-form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-2);
+}
+:root:root:root .plugin-inline-form input {
+  inline-size: 15rem;
+  max-inline-size: 100%;
+  min-block-size: 36px;
+  padding: 6px 10px;
+  border: 1px solid var(--field-edge);
+  border-radius: var(--radius-control);
+  background: var(--solid);
+  color: var(--text);
+  font: inherit;
+}
+:root:root:root .plugin-inline-form .select-control {
+  inline-size: 9.5rem;
+}
+:root:root:root .plugin-below-form {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+}
+:root:root:root .plugin-below-form textarea {
+  inline-size: 100%;
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+/* Something not set up yet: the row's own card surface and icon, no warning colour. */
+:root:root:root .plugin-notice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card, 12px);
+  background: var(--card, var(--solid));
+  color: var(--text);
+}
+:root:root:root .plugin-notice .plugin-row-text small {
+  color: var(--text-secondary, var(--muted));
+}
+:root:root:root .copy-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+:root:root:root .copy-value code {
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  overflow-wrap: anywhere;
+}
+:root:root:root .connector-details {
+  display: grid;
+  gap: var(--space-2);
+  padding-block-start: var(--space-2);
+  font-size: var(--text-small);
+}
+:root:root:root .connector-details dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px var(--space-3);
+  margin: 0;
+}
+:root:root:root .connector-details dl > div {
+  display: contents;
+}
+:root:root:root .connector-details dt {
+  color: var(--muted);
+}
+:root:root:root .connector-details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+:root:root:root .plugin-approvals {
+  display: grid;
+  gap: var(--space-2);
+}
+/* Numbered steps keep their numbers: a base reset clears list markers, so the list stays a block of list items. */
+:root:root:root .dev-steps {
+  display: block;
+  margin: 0;
+  padding-inline-start: 1.4em;
+  list-style: decimal outside;
+}
+:root:root:root .dev-steps > li {
+  display: list-item;
+}
+:root:root:root .dev-steps > li + li {
+  margin-block-start: var(--space-2);
+}
+:root:root:root .dev-steps > li::marker {
+  color: var(--accent);
+  font-weight: 600;
+}
+:root:root:root .dev-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-3);
+}
+:root:root:root .dev-method {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 6px;
+  background: var(--accent-soft);
+  color: var(--text);
+  font:
+    600 0.75rem/1.6 ui-monospace,
+    SFMono-Regular,
+    Consolas,
+    monospace;
+}
+:root:root:root .dev-method[data-method='POST'] {
+  background: var(--success-soft);
+  color: var(--success-text);
+}
+@media (max-width: 640px) {
+  :root:root:root .plugin-row {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  :root:root:root .plugin-row-control {
+    grid-column: 1 / -1;
+    justify-content: flex-start;
+  }
+  :root:root:root .plugin-row-below {
+    grid-column: 1 / -1;
+  }
+  :root:root:root .plugin-inline-form {
+    justify-content: flex-start;
+  }
+}
+
+/* ---------- 19. Knowledge selection: a clear highlight in every mode, and a raised, compact action dock ---------- */
+:root:root:root .folder-grid-item[data-selected] .folder-tile {
+  background: color-mix(in srgb, var(--text) 8%, var(--solid));
+  border-color: transparent;
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--text) 70%, transparent);
+}
+:root:root:root .knowledge-table tbody > tr[data-selected] > td {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+:root:root:root .selection-dock {
+  inset-block-end: max(88px, calc(env(safe-area-inset-bottom) + 72px));
+  gap: 8px;
+  padding: 6px;
+  border: 0;
+  border-radius: 999px;
+  box-shadow:
+    0 0 0 1px var(--edge, var(--line)),
+    0 14px 36px -14px rgb(0 0 0 / 0.4);
+}
+:root:root:root .selection-dock-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 14px;
+  min-block-size: 36px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  font-size: var(--text-small);
+  white-space: nowrap;
+}
+:root:root:root .selection-dock .bulk-actions {
+  gap: 2px;
+}
+:root:root:root .selection-dock .bulk-actions > :is(.button, a) {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 36px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: var(--text-small);
+  line-height: 1;
+}
+:root:root:root .selection-dock .bulk-actions > :is(.button, a) > svg {
+  inline-size: 18px;
+  block-size: 18px;
+}
+:root:root:root .selection-dock-divider {
+  inline-size: 1px;
+  block-size: 20px;
+  margin-inline: 4px;
+  background: var(--edge, var(--line));
+}
+:root:root:root .content-canvas:has(.selection-dock) > main {
+  padding-block-end: 180px;
+}
+@media (max-width: 560px) {
+  :root:root:root .selection-dock {
+    border-radius: 18px;
+    inset-block-end: max(16px, env(safe-area-inset-bottom));
+  }
+  :root:root:root .selection-dock .bulk-actions > :is(.button, a) > span {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+
+/* ---------- 20. Collections: "What's this?" with an interactive demo on sample data ---------- */
+:root:root:root .tab-guide {
+  display: grid;
+  gap: var(--space-2);
+  justify-items: start;
+}
+:root:root:root .tab-guide-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px 2px 2px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-small);
+  cursor: pointer;
+}
+:root:root:root .tab-guide-toggle:hover,
+:root:root:root .tab-guide-toggle[aria-expanded='true'] {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+}
+:root:root:root .tab-guide-toggle > span {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  border: 1px solid currentColor;
+  font-size: 11px;
+  font-weight: 700;
+}
+:root:root:root .tab-guide-panel {
+  display: grid;
+  gap: var(--space-3);
+  inline-size: min(100%, 760px);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--solid);
+}
+:root:root:root .tab-guide-panel > p {
+  margin: 0;
+  line-height: 1.5;
+}
+:root:root:root .demo {
+  display: grid;
+  gap: var(--space-3);
+}
+:root:root:root .demo-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+}
+:root:root:root .demo-step {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+:root:root:root .demo-badge {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+  color: var(--muted);
+}
+:root:root:root .demo-hint {
+  margin: 0;
+  font-weight: 600;
+}
+:root:root:root .demo-screen {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px dashed color-mix(in srgb, var(--text) 25%, transparent);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--text) 3%, transparent);
+}
+:root:root:root .demo-bar,
+:root:root:root .demo-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  flex-wrap: wrap;
+}
+:root:root:root .demo-actions {
+  justify-content: flex-end;
+}
+:root:root:root .demo-list {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root:root:root .demo-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--solid);
+  border: 1px solid var(--line);
+}
+:root:root:root .demo-row-main {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+:root:root:root .demo-row-main strong {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:root:root .demo-row-main small,
+:root:root:root .demo-ghost {
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+:root:root:root .demo-status {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+:root:root:root
+  .demo-status:is([data-status='done'], [data-status='reviewed'], [data-status='resolved']) {
+  background: color-mix(in srgb, #16a34a 16%, transparent);
+  color: #15803d;
+}
+:root:root:root[data-color-mode='dark']
+  .demo-status:is([data-status='done'], [data-status='reviewed'], [data-status='resolved']) {
+  color: #4ade80;
+}
+:root:root:root .demo-spacer {
+  inline-size: 0;
+}
+:root:root:root .demo-form {
+  display: grid;
+  gap: var(--space-3);
+}
+:root:root:root .demo-form label {
+  display: grid;
+  gap: 4px;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+:root:root:root .demo-input {
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--solid);
+  color: var(--text);
+  font-size: var(--text-body, 1rem);
+}
+:root:root:root .demo-excerpt {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--solid);
+  border: 1px solid var(--line);
+  line-height: 1.5;
+}
+:root:root:root .demo-target {
+  position: relative;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: 8px;
+  background: #1b1b1b;
+  color: #ffffff;
+  font: inherit;
+  font-size: var(--text-small);
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--text) 18%, transparent);
+  animation: demo-ping 1.6s ease-out infinite;
+}
+:root:root:root[data-color-mode='dark'] .demo-target {
+  background: #f5f5f5;
+  color: #111111;
+}
+@keyframes demo-ping {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--text) 35%, transparent);
+  }
+  100% {
+    box-shadow: 0 0 0 10px transparent;
+  }
+}
+:root:root:root .demo-foot {
+  display: flex;
+  gap: var(--space-4);
+}
+:root:root:root .demo-link {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-small);
+  text-decoration: underline;
+  cursor: pointer;
+}
+:root:root:root .demo-link:hover {
+  color: var(--text);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root .demo-target {
+    animation: none;
+  }
+}
+@media (max-width: 560px) {
+  :root:root:root .demo-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  :root:root:root .demo-row > .demo-target {
+    grid-column: 1 / -1;
+    justify-self: start;
+  }
+}
+
+/* ---------- 21. Hover feedback in light modes: menus, actions menus and the selection dock ---------- */
+:root:root:root:not([data-color-mode='dark'])
+  :is(
+    .overflow-menu-list button,
+    .overflow-menu-list a,
+    [role='menu'] [role='menuitem'],
+    [role='menu'] [role='menuitemradio']
+  ):not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+:root:root:root:not([data-color-mode='dark'])
+  .overflow-menu-list
+  button[data-danger]:not(:disabled):is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--danger-text, #c42b1c) 10%, transparent);
+}
+:root:root:root .selection-dock .bulk-actions > :is(.button, a):not(:disabled):hover {
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+:root:root:root .selection-dock .bulk-actions > .destructive-action:not(:disabled):hover {
+  background: color-mix(in srgb, var(--danger-text, #c42b1c) 10%, transparent);
+}
+
+/* ---------- 22. Access: Domains and Single sign-on ---------- */
+:root:root:root .access-foot {
+  margin: 0;
+  font-size: var(--text-small);
+}
+:root:root:root .table-scroll.table-scroll-open {
+  overflow: visible;
+}
+:root:root:root .person-source {
+  color: var(--muted);
+}
+:root:root:root .sso-redirect {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-inline-size: 0;
+}
+:root:root:root .sso-redirect code {
+  flex: 1;
+  min-inline-size: 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+:root:root:root .sso-client {
+  display: inline-block;
+  max-inline-size: 28ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-size: 12px;
+}
+
+/* ---------- 23. Pagers sit at the top right of every list ---------- */
+:root:root:root .list-pager-top {
+  display: flex;
+  justify-content: flex-end;
+  margin: 0 0 var(--space-2);
+}
+:root:root:root .knowledge-filter-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+}
+:root:root:root .knowledge-filter-summary .knowledge-pager {
+  margin: 0 0 0 auto;
+}
+
+/* ---------- 24. Short setting names with an "i" that explains them ---------- */
+:root:root:root .setting-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+:root:root:root .info-tip {
+  position: relative;
+  display: inline-flex;
+}
+:root:root:root .info-tip-button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 20px;
+  block-size: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--muted);
+  cursor: help;
+}
+:root:root:root .info-tip-button svg {
+  inline-size: 16px;
+  block-size: 16px;
+}
+:root:root:root .info-tip-button:hover,
+:root:root:root .info-tip-button:focus-visible {
+  color: var(--text);
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+}
+:root:root:root .info-tip-text {
+  position: absolute;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-start: 50%;
+  z-index: 80;
+  inline-size: max-content;
+  max-inline-size: 300px;
+  padding: 10px 12px;
+  border: 1px solid var(--edge, var(--line));
+  border-radius: 10px;
+  background: var(--popover);
+  color: var(--text);
+  box-shadow: var(--shadow-flyout, 0 8px 24px -12px rgb(0 0 0 / 0.35));
+  font-size: 12.5px;
+  font-weight: 400;
+  line-height: 1.45;
+  white-space: normal;
+  text-align: start;
+  transform: translateX(-50%);
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 80ms;
+}
+:root:root:root .info-tip:hover .info-tip-text,
+:root:root:root .info-tip:focus-within .info-tip-text {
+  opacity: 1;
+  visibility: visible;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root .info-tip-text {
+    transition: none;
+  }
+}
+:root:root:root[data-theme^='blur-'] .info-tip-text {
+  border-color: var(--border-card, var(--edge));
+  background: color-mix(
+    in srgb,
+    var(--surface-flyout-acrylic) var(--glass-transparency),
+    var(--solid-fallback)
+  );
+  -webkit-backdrop-filter: var(--glass-blur-flyout);
+  backdrop-filter: var(--glass-blur-flyout);
+}
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:root:root[data-theme^='blur-'] .info-tip-text {
+    background: var(--solid-fallback);
+  }
+}
+
+/* ---------- 25. Collections: every row and card answers the pointer in every theme ---------- */
+:root:root:root
+  :is(
+    .history-list > li,
+    .notebook-row,
+    .bookmark-card,
+    .productivity-card,
+    .chat-reports .usage-section
+  ) {
+  transition: background-color 80ms;
+}
+:root:root:root :is(.history-list > li, .notebook-row, .bookmark-card):hover {
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+}
+:root:root:root .productivity-card:hover {
+  background: color-mix(in srgb, var(--text) 3%, var(--solid));
+}
+:root:root:root .history-list > li {
+  border-radius: 10px;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root :is(.history-list > li, .notebook-row, .bookmark-card, .productivity-card) {
+    transition: none;
+  }
+}
+
+/* ---------- 26. Model and plugin dialogs: the icon itself is the button that changes it ---------- */
+:root:root:root .model-step-head {
+  justify-content: space-between;
+}
+:root:root:root .model-step-head > .item-icon-button,
+:root:root:root .plugin-look > .item-icon-button {
+  padding: 2px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  cursor: pointer;
+}
+:root:root:root :is(.model-step-head, .plugin-look) > .item-icon-button:hover {
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--text) 18%, transparent);
+}
+:root:root:root .item-icon-button {
+  position: relative;
+}
+/* The icon with a visible "Edit icon" label beside it, so the control says what it does without a hover. */
+:root:root:root .item-icon-labelled {
+  align-items: center;
+  gap: 10px;
+  padding: 4px 10px 4px 4px;
+}
+:root:root:root .item-icon-frame {
+  position: relative;
+  display: inline-flex;
+}
+:root:root:root .item-icon-label {
+  font-size: 0.86rem;
+  font-weight: 500;
+  color: var(--text-muted, var(--text));
+}
+:root:root:root .item-icon-labelled:hover .item-icon-label {
+  color: var(--text);
+}
+:root:root:root .edit-badge {
+  position: absolute;
+  inset-block-end: -4px;
+  inset-inline-end: -4px;
+  display: grid;
+  place-items: center;
+  inline-size: 18px;
+  block-size: 18px;
+  border-radius: 50%;
+  background: var(--popover);
+  color: var(--text);
+  box-shadow:
+    0 0 0 1px var(--edge-strong, var(--line)),
+    0 1px 3px rgb(0 0 0 / 0.18);
+  pointer-events: none;
+}
+:root:root:root .edit-badge svg {
+  inline-size: 12px;
+  block-size: 12px;
+}
+:root:root:root .mdl-title .edit-badge {
+  opacity: 0;
+  transition: opacity 80ms linear;
+}
+:root:root:root .mdl-title .item-icon-button:is(:hover, :focus-visible) .edit-badge {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root .mdl-title .edit-badge {
+    transition: none;
+  }
+}
+
+/* ---------- 27. Dark status labels keep 4.5:1 even on a hovered or selected row ---------- */
+:root:root:root[data-color-mode='dark'] .status-badge.status-failed {
+  color: #ffb8be;
+}
+
+/* ---------- 28. Plugin connection type: two choice cards, the one in use badged ---------- */
+:root:root:root .plugin-kinds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-block-end: 6px;
+}
+:root:root:root .plugin-kind {
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  padding: 12px 14px;
+  border: 1px solid var(--edge-strong, var(--line));
+  border-radius: 12px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+  min-block-size: 0;
+}
+:root:root:root .plugin-kind:hover {
+  background: var(--hover-fill, color-mix(in srgb, var(--text) 5%, transparent));
+}
+:root:root:root .plugin-kind[aria-checked='true'] {
+  border-color: var(--text);
+  box-shadow: inset 0 0 0 1px var(--text);
+  background: color-mix(in srgb, var(--text) 4%, transparent);
+}
+:root:root:root .plugin-kind:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 2px;
+}
+.plugin-kind-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.plugin-kind-text {
+  font-size: var(--text-small);
+  color: var(--muted);
+  line-height: 1.4;
+}
+.plugin-kind-badge {
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--success-text, #0e6b2f);
+  background: color-mix(in srgb, var(--success, #2e7d32) 14%, transparent);
+}
+:root[data-color-mode='dark'] .plugin-kind-badge {
+  color: #9be3b0;
+}
+.plugin-switch {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block-start: 4px;
+}
+.plugin-switch p {
+  margin: 0;
+  font-size: var(--text-small);
+}
+@media (max-width: 520px) {
+  :root:root:root .plugin-kinds {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ---------- 29. Sign-in: single sign-on buttons under the form ---------- */
+:root:root:root .login-sso {
+  display: grid;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+:root:root:root .login-sso-or {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+:root:root:root .login-sso-or::before,
+:root:root:root .login-sso-or::after {
+  content: '';
+  flex: 1;
+  border-block-start: 1px solid var(--edge, var(--line));
+}
+:root:root:root .login-sso-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 40px;
+  text-decoration: none;
+}
+:root:root:root .login-sso-link[aria-disabled='true'] {
+  opacity: 0.55;
+  pointer-events: none;
+}
+
+/* ---------- 30. Reminder menu: clear chips and fields on every theme, nothing clipped ---------- */
+:root:root:root .remind-panel {
+  inline-size: 340px;
+  padding: 14px;
+  gap: 12px;
+}
+:root:root:root .remind-heading,
+:root:root:root .remind-custom > span {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+:root:root:root .remind-panel .remind-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+:root:root:root .remind-grid button {
+  padding: 7px 4px;
+  border-radius: 9px;
+  color: var(--text);
+  font-size: 13px;
+  background: color-mix(in srgb, var(--text) 5%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 14%, transparent);
+}
+:root:root:root .remind-grid button:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+:root:root:root .remind-grid button:focus-visible {
+  outline: 2px solid var(--text);
+  outline-offset: 1px;
+}
+:root:root:root .remind-line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-inline-size: 0;
+}
+:root:root:root .remind-fields {
+  min-inline-size: 0;
+  padding-inline-start: 1px;
+}
+:root:root:root .remind-fields label {
+  color: var(--text);
+  font-size: 13px;
+}
+:root:root:root .remind-fields input[type='number'] {
+  inline-size: 48px;
+  box-sizing: border-box;
+}
+:root:root:root .remind-pickers {
+  gap: 8px;
+}
+:root:root:root .remind-hint {
+  margin: 0;
+  font-size: 13px;
+  color: var(--text);
+}
+
+/* ---------- 31. Chat: reading chips, removed turns, the gap action, conversational replies ---------- */
+:root:root:root .thinking-reading {
+  flex-basis: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-2);
+}
+:root:root:root .thinking-reading .thinking-sources {
+  flex-basis: auto;
+  margin: 0;
+}
+:root:root:root .thinking-reading-label {
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+:root:root:root .thinking-sources .thinking-more {
+  border-style: dashed;
+}
+:root:root:root .turn-removed {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  color: var(--muted);
+}
+:root:root:root .gap-actions {
+  display: flex;
+  padding: 3px;
+  margin-inline-start: -3px;
+}
+:root:root:root .gap-actions .button {
+  flex: none;
+  inline-size: max-content;
+  max-inline-size: 100%;
+  padding-inline: 16px;
+  overflow: visible;
+  white-space: nowrap;
+}
+:root:root:root .understood-as {
+  margin: 0 0 6px;
+  font-size: var(--text-small);
+  color: var(--muted);
+}
+:root:root:root .understood-as q {
+  color: var(--text);
+  font-style: italic;
+}
+:root:root:root .reply-card .answer-section {
+  padding: 0;
+}
+:root:root:root .reply-card .answer-section > :first-child {
+  margin-block-start: 0;
+}
+:root:root:root .reply-card .answer-section > :last-child {
+  margin-block-end: 0;
+}
+:root:root:root .reply-card .answer-section :is(p, ul, ol) {
+  margin-block: 0 12px;
+}
+:root:root:root .reply-card .answer-section :is(ul, ol) {
+  padding-inline-start: 1.25em;
+  display: grid;
+  gap: 6px;
+}
+:root:root:root .reply-card .answer-section p:has(> strong:only-child) {
+  margin-block: 16px 6px;
+  font-size: 0.9375rem;
+}
+:root:root:root .reply-card .answer-section p:has(> strong:only-child) + :is(ul, ol) {
+  margin-block-start: 0;
+}
+
+/* ---------- 33. Reminder "Link to": one search for anything in the app ---------- */
+:root:root:root .link-picker {
+  display: grid;
+  gap: 6px;
+  min-inline-size: 0;
+}
+:root:root:root .link-picker-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root:root:root .link-picker-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-inline-size: 100%;
+  block-size: 26px;
+  padding: 0 3px 0 9px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  line-height: 1;
+  background: color-mix(in srgb, var(--text) 6%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text) 10%, transparent);
+}
+:root:root:root .link-picker-chip-group {
+  font-size: 10.5px;
+  color: var(--muted);
+}
+:root:root:root .link-picker-chip-title {
+  max-inline-size: 20ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:root:root .link-picker-chip .button {
+  inline-size: 20px;
+  block-size: 20px;
+  min-inline-size: 20px;
+  min-block-size: 20px;
+  padding: 0;
+  border-radius: 50%;
+  flex: none;
+}
+:root:root:root .link-picker-chip .button svg {
+  inline-size: 12px;
+  block-size: 12px;
+}
+:root:root:root .link-picker .picker-trigger {
+  flex: 1;
+  min-inline-size: 0;
+}
+:root:root:root .link-picker .picker-trigger > span:first-child {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:root:root .link-picker-group {
+  flex: none;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--text) 7%, transparent);
+}
+:root:root:root .link-picker-results {
+  display: grid;
+  gap: var(--space-3);
+  max-block-size: min(60vh, 460px);
+  overflow-y: auto;
+  padding-inline-end: 2px;
+  margin-block-start: 10px;
+}
+:root:root:root .link-picker-heading {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+:root:root:root .link-picker-dialog .picker-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+:root:root:root .link-picker-icon {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  color: var(--muted);
+}
+:root:root:root .link-picker-text {
+  display: grid;
+  min-inline-size: 0;
+  text-align: start;
+}
+:root:root:root .link-picker-text > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:root:root .link-picker-text .muted {
+  font-size: 12px;
+}
+
+/* ---------- 34. Move-folder dialog: spaced tools, and the footer always inside the dialog ---------- */
+:root:root:root .folder-destination-tools {
+  gap: 8px;
+}
+:root:root:root .folder-destination-tools .button {
+  padding-inline: 10px;
+}
+:root:root:root .folder-destination-dialog .folder-destination-content {
+  max-block-size: min(72dvh, 620px);
+  overflow: hidden;
+}
+:root:root:root .folder-destination-dialog .folder-destination-list {
+  flex: 1 1 auto;
+  overflow-y: auto;
+}
+:root:root:root
+  .folder-destination-dialog
+  .folder-destination-content:has(.folder-destination-create)
+  .folder-destination-list {
+  max-block-size: min(9rem, 20dvh);
+  min-block-size: 3rem;
+}
+:root:root:root .folder-destination-create {
+  flex: none;
+}
+:root:root:root .folder-destination-create .page-actions {
+  justify-content: flex-end;
+  gap: 8px;
+}
+:root:root:root .folder-destination-dialog .dialog-actions {
+  flex: none;
+  margin-block-start: 4px;
+}
+
+/* ---------- 37. Smooth motion: only transform and opacity animate ----------
+   The tab underline is a fixed 100px line scaled to the active tab, so moving it never runs layout. An open dialog keeps
+   its own compositing layer while it fades, so the page behind is not repainted on each frame. */
+:root:root:root .pivot-tabs::after {
+  inline-size: 100px;
+  transform-origin: 0 50%;
+  transform: translate3d(var(--pivot-x, 0), 0, 0) scaleX(var(--pivot-s, 0));
+}
+:root:root:root .pivot-tabs:is([data-ready], [data-animate])::after {
+  transition-property: transform;
+}
+:root:root:root :is(.app-dialog.motion-dialog, dialog.palette-dialog)[open] {
+  will-change: opacity;
+}
+:root:root:root .switch-track > span {
+  transition-property: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root .pivot-tabs::after {
+    transition: none;
+  }
+}
+
+/* ---------- 38. Signature motion: quick, weighted glide in and a short fade out, transform and opacity only ----------
+   Dialogs grow slightly from the button that opened them (--kb-origin, set when shown): 0.98 to 1 with a 6px glide over
+   180ms; they leave over 140ms. Menus and dropdowns glide in from their anchor over 150ms and fade out over 110ms. The curve
+   is a smooth spring (cubic-bezier 0.22, 1, 0.36, 1). Content inside appears with its dialog, never later. */
+:root {
+  --kb-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --kb-ease-in: cubic-bezier(0.4, 0, 1, 1);
+}
+:root:root:root:root :is(.app-dialog.motion-dialog, dialog.palette-dialog)[open] {
+  transform-origin: var(--kb-origin, 50% 40%);
+  transition:
+    opacity 180ms var(--kb-ease-out),
+    transform 180ms var(--kb-ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0) scale(0.98);
+  }
+}
+:root:root:root:root
+  :is(.app-dialog.motion-dialog, dialog.palette-dialog)[open][data-state='closing'] {
+  opacity: 0;
+  transform: translate3d(0, 4px, 0) scale(0.99);
+  transition-duration: 140ms;
+  transition-timing-function: var(--kb-ease-in);
+}
+:root:root:root:root .app-dialog.motion-dialog[data-drawer][open] {
+  transform-origin: 50% 50%;
+}
+/* The large glass composer panels (Add sources, Query settings) stay at their final place and size: a moving or growing
+   blurred panel reads as shaking (owner decision 2026-11-25). The panel only fades; its content glides 3px. */
+:root:root:root:root:root
+  .composer-panel:is(.app-dialog.motion-dialog, dialog.palette-dialog)[open] {
+  transform: none;
+  transition: opacity 180ms var(--kb-ease-out);
+  @starting-style {
+    opacity: 0;
+    transform: none;
+  }
+}
+:root:root:root:root:root
+  .composer-panel:is(.app-dialog.motion-dialog, dialog.palette-dialog)[open][data-state='closing'] {
+  opacity: 0;
+  transform: none;
+  transition: opacity 128ms var(--kb-ease-in);
+}
+:root:root:root:root:root
+  .composer-panel[open]:not([data-state='closing'])
+  > .composer-panel-content {
+  animation: kb-panel-content-in 180ms var(--kb-ease-out);
+}
+@keyframes kb-panel-content-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root:root:root .composer-panel[open] > .composer-panel-content {
+    animation: none;
+  }
+}
+:root:root:root:root [data-popup] {
+  transform-origin: 50% 0;
+  animation: kb-popup-grow 150ms var(--kb-ease-out);
+}
+:root:root:root:root [data-popup]:is([data-above='true'], [data-above='']) {
+  transform-origin: 50% 100%;
+  animation-name: kb-popup-grow-above;
+}
+:root:root:root:root [data-popup][data-state='closing'] {
+  opacity: 0;
+  transform: translate3d(0, -3px, 0);
+  pointer-events: none;
+  transition:
+    opacity 110ms var(--kb-ease-in),
+    transform 110ms var(--kb-ease-in);
+}
+@keyframes kb-popup-grow {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.98);
+  }
+}
+@keyframes kb-popup-grow-above {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 4px, 0) scale(0.98);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root:root
+    :is(.app-dialog.motion-dialog, dialog.palette-dialog, [data-popup]):is(
+      *,
+      [open],
+      [data-state='closing']
+    ) {
+    transition: none;
+    animation: none;
+  }
+}
+
+/* ---------- 39. Blur without lag: one light glass layer, contained lists ----------
+   Live blur is capped at 16px for menus and dialogs, the dialog scrim never blurs, and list rows that scroll are
+   contained so a change in one row never re-lays out the page. */
+:root:root:root[data-theme^='blur-'] {
+  --blur-flyout-radius: 16px;
+}
+:root:root:root :is(.history-list, .saved-list) > li {
+  contain: layout style paint;
+}
+
+/* ---------- 36. Upload batch: add more files or folders before adding them all ---------- */
+:root:root:root .folder-pick-more {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-block-start: 6px;
+}
+:root:root:root .folder-pick-more .button {
+  padding-inline: 8px;
+  font-size: 0.8125rem;
+}
+
+/* ---------- 35. History rows: room after the last action button ---------- */
+:root:root:root .history-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-inline-end: 12px;
+}
+
+/* ---------- 32. Model pricing fields: room between each label and the field above ---------- */
+:root:root:root .model-pricing-fields .model-field-grid {
+  display: grid;
+  gap: 14px var(--space-3);
+}
+:root:root:root .model-pricing-fields .form-field {
+  gap: 6px;
+}
+
+/* ---------- 40. Text selection toolbar (Highlight, Add to notes) ----------
+   It floats over answer text, so it needs the menus' own opaque surface; in Blur it is frosted at the flyout's strength. */
+:root:root:root .selection-toolbar {
+  background: var(--overlay-solid, var(--solid-fallback, Canvas));
+  color: var(--text);
+  border: 1px solid var(--border-card, var(--edge-strong, var(--edge)));
+  box-shadow: var(--shadow-flyout, 0 6px 24px rgb(0 0 0 / 18%));
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+:root:root:root[data-theme^='blur-'] .selection-toolbar {
+  background: color-mix(in srgb, var(--solid-fallback, Canvas) 94%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  backdrop-filter: blur(16px) saturate(140%);
+}
+
+/* ---------- 41. Theme switch: every colour changes in the same frame ---------- */
+:root[data-theme-switching],
+:root[data-theme-switching] *,
+:root[data-theme-switching] *::before,
+:root[data-theme-switching] *::after {
+  transition: none !important;
+}
+
+/* ---------- 42. Upload batch list: each chosen folder, file and archive on its own row, removable ---------- */
+:root:root:root .folder-pick-body ul.batch-list {
+  display: grid;
+  gap: 2px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  max-block-size: 240px;
+  overflow-y: auto;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+}
+:root:root:root .batch-row {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto 28px;
+  align-items: center;
+  gap: 2px 8px;
+  min-block-size: 36px;
+  padding: 2px 4px 2px 10px;
+  contain: layout style;
+}
+:root:root:root .batch-row + .batch-row {
+  border-block-start: 1px solid var(--edge);
+}
+:root:root:root .batch-row > svg {
+  color: var(--muted);
+}
+:root:root:root .batch-row-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:root:root .batch-row-meta {
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+:root:root:root .batch-row .button {
+  inline-size: 28px;
+  block-size: 28px;
+  min-block-size: 28px;
+  padding: 0;
+}
+:root:root:root .batch-archive[data-status='failed'] .batch-row-meta {
+  white-space: normal;
+}
+:root:root:root .archive-folder {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 16px;
+  margin: 0 0 6px;
+  padding: 0;
+  border: 0;
+  font-size: 0.8125rem;
+}
+:root:root:root .archive-folder label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+:root:root:root .archive-folder-name {
+  flex: 1 1 180px;
+  min-inline-size: 0;
+  block-size: 30px;
+}
+@media (max-width: 560px) {
+  :root:root:root .batch-row {
+    grid-template-columns: 20px minmax(0, 1fr) 28px;
+  }
+  :root:root:root .batch-row-meta {
+    grid-column: 2;
+    grid-row: 2;
+  }
+}
+
+/* ---------- 43. Plugin tiles: the API or MCP badge before the switch, and the note in a ready plugin's setup ---------- */
+:root:root:root .plugin-card-head .plugin-connection-badge {
+  flex: none;
+  margin-inline-start: auto;
+  padding: 0 6px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1.6;
+}
+:root:root:root .plugin-card-head .plugin-connection-badge + .switch-control {
+  margin-inline-start: 0;
+}
+:root:root:root .plugin-preset-note {
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--inset);
+  font-size: 0.8125rem;
+}
+
+/* ---------- 43b. Plugins tab: "Added plugins" then "Available to add"; a tile's own errors; Add's template gallery ---------- */
+:root:root:root .plugins-list,
+:root:root:root .plugin-group {
+  display: grid;
+  gap: var(--space-4);
+}
+:root:root:root .plugin-group-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+}
+:root:root:root .plugin-group-head h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+:root:root:root .plugin-card-head h2 {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:root:root .plugin-card-detail {
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+:root:root:root .plugin-card-error .error-notice,
+:root:root:root .plugin-card-error [role='alert'] {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+:root:root:root .status-chip[data-state='warning'] {
+  color: var(--warning-text);
+}
+:root:root:root .status-chip[data-state='warning']::before {
+  opacity: 1;
+}
+:root:root:root .plugin-gallery {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
+}
+:root:root:root .plugin-gallery-item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  inline-size: 100%;
+  block-size: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: var(--solid);
+  color: var(--text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+/* --surface is transparent in the blur themes, so hover and press use the shared hover fill: lighter in dark themes,
+   darker in light ones, never see-through. */
+:root:root:root .plugin-gallery-item:hover,
+:root:root:root .plugin-gallery-item:focus-visible {
+  background: var(--hover-fill, color-mix(in srgb, var(--text) 8%, var(--solid)));
+  border-color: color-mix(in srgb, var(--accent) 40%, var(--edge));
+}
+:root:root:root .plugin-gallery-item:active {
+  background: color-mix(in srgb, var(--text) 14%, transparent);
+}
+:root:root:root .plugin-gallery-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  border-radius: 8px;
+  background: var(--inset);
+  color: var(--accent);
+}
+:root:root:root .plugin-gallery-text {
+  display: grid;
+  gap: 2px;
+  min-inline-size: 0;
+}
+:root:root:root .plugin-gallery-text small {
+  color: var(--muted);
+}
+:root:root:root .plugin-gallery-item .plugin-connection-badge {
+  padding: 0 6px;
+  border: 1px solid var(--edge);
+  border-radius: 6px;
+  color: var(--muted);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+:root:root:root .plugin-preset-help {
+  display: grid;
+  gap: 4px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: var(--inset);
+  font-size: 0.8125rem;
+}
+:root:root:root .plugin-preset-help p {
+  margin: 0;
+}
+:root:root:root .plugin-start {
+  display: grid;
+  gap: var(--space-4);
+}
+/* The gallery scrolls inside its dialog, so a long list never runs past the frame. */
+:root:root:root .plugin-dialog .plugin-start {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+/* ---------- 44. Domains: the groups a domain's people join, shown as chips and chosen in a dialog ---------- */
+:root:root:root .domain-groups {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-inline-size: 100%;
+  min-block-size: 36px;
+  padding: 4px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+  text-align: start;
+}
+:root:root:root .domain-groups:hover {
+  background: var(--card-hover, var(--inset));
+}
+:root:root:root .domain-groups > svg {
+  flex: none;
+  color: var(--muted);
+}
+:root:root:root .domain-group-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  min-inline-size: 0;
+}
+:root:root:root .domain-group-chip {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--inset);
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+/* ---------- 45. Sign-in page: provider marks beside "Continue with …" ---------- */
+:root:root:root .login-sso-link {
+  gap: 10px;
+}
+:root:root:root .login-sso-mark {
+  inline-size: 18px;
+  block-size: 18px;
+  flex: none;
+}
+:root:root:root .login-sso-letter {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--inset);
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+/* ---------- 46. Security settings: add-a-number and add-an-email forms, and switches on the right edge ----------
+   The forms sit under their row, lined up with its text, without a box of their own; fields and the button share one line
+   when there is room. Country code and Phone number are two separate fields, each with its own label and ring. */
+:root:root:root .sec-inline {
+  margin: 0 0 4px 52px;
+  padding: 2px 0 14px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+}
+:root:root:root .sec-inline :is(.phone-form, .security-form) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px 12px;
+  margin: 0;
+}
+:root:root:root .sec-inline .phone-form {
+  max-inline-size: 620px;
+}
+:root:root:root .sec-inline .phone-form > .phone-fields {
+  flex: 1 1 360px;
+}
+:root:root:root .sec-inline .security-form > .form-field {
+  flex: 1 1 280px;
+  min-inline-size: 0;
+  margin: 0;
+}
+:root:root:root .sec-inline .security-actions {
+  display: flex;
+  margin: 0;
+}
+:root:root:root .sec-inline .field-error {
+  flex-basis: 100%;
+  margin: 0;
+}
+/* The country list is wide enough to search ("United Kingdom (+44)" fits) and opens under its own field, left-aligned,
+   rather than at the right edge like the other security menus. */
+:root:root:root .phone-fields {
+  display: grid;
+  grid-template-columns: minmax(11.5rem, 13rem) minmax(10rem, 1fr);
+  gap: 10px 12px;
+  align-items: end;
+}
+:root:root:root .phone-fields > .form-field {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  min-inline-size: 0;
+}
+:root:root:root .phone-country > .select-control {
+  inline-size: 100%;
+}
+:root:root:root .phone-country > .select-control > .select-trigger {
+  inline-size: 100%;
+  font-variant-numeric: tabular-nums;
+}
+:root:root:root .phone-country .select-options {
+  inset-inline-start: 0;
+  inset-inline-end: auto;
+  left: 0;
+  right: auto;
+  min-inline-size: 100%;
+  max-inline-size: min(20rem, 90vw);
+}
+:root:root:root .phone-number > input {
+  inline-size: 100%;
+  min-inline-size: 0;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 480px) {
+  :root:root:root .phone-fields {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* ---------- 47. Phone layout ----------
+   Data tables become one card per row: the first cell is the row's title and every other cell sits on its own line with its
+   column's name (copied into data-label by components/ui/TableLabels.tsx), so actions are always in reach without sideways
+   scrolling. The knowledge list keeps its own layout (it has a selection column). Tab bars that scroll fade at the end to
+   show there is more, and the pager stays on one line. */
+@media (max-width: 640px) {
+  :root:root:root .table-scroll:has(> table.knowledge-table:not(:has(.roster-check))) {
+    overflow: visible;
+  }
+  :root:root:root table.knowledge-table:not(:has(.roster-check)) {
+    display: block;
+    inline-size: 100%;
+  }
+  :root:root:root table.knowledge-table:not(:has(.roster-check)) :is(thead) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  :root:root:root table.knowledge-table:not(:has(.roster-check)) tbody {
+    display: grid;
+    gap: 0;
+  }
+  :root:root:root table.knowledge-table:not(:has(.roster-check)) tr {
+    display: grid;
+    gap: 6px;
+    padding: 12px 2px;
+    border-block-end: 1px solid var(--edge);
+  }
+  :root:root:root table.knowledge-table:not(:has(.roster-check)) :is(td, tbody th) {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-inline-size: 0;
+    padding: 0;
+    border: 0;
+    text-align: end;
+    overflow-wrap: anywhere;
+  }
+  :root:root:root table.knowledge-table:not(:has(.roster-check)) :is(td, tbody th)::before {
+    content: attr(data-label);
+    flex: none;
+    color: var(--muted);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-align: start;
+  }
+  :root:root:root table.knowledge-table:not(:has(.roster-check)) :is(td, tbody th):first-child {
+    display: block;
+    text-align: start;
+    font-weight: 500;
+  }
+  :root:root:root
+    table.knowledge-table:not(:has(.roster-check))
+    :is(td, tbody th):first-child::before,
+  :root:root:root table.knowledge-table:not(:has(.roster-check)) td[data-label='']::before {
+    content: none;
+  }
+  :root:root:root table.knowledge-table:not(:has(.roster-check)) td:last-child .table-actions {
+    margin-inline-start: auto;
+  }
+  :root:root:root .pivot-tabs {
+    scroll-padding-inline: 16px;
+  }
+  :root:root:root .pivot-tabs {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
+  }
+  :root:root:root .pager {
+    flex-wrap: nowrap;
+    gap: 8px;
+  }
+  :root:root:root .pager > .select-control {
+    inline-size: max-content;
+    width: max-content;
+    flex: 0 0 auto;
+    min-inline-size: 7.5rem;
+  }
+  :root:root:root .knowledge-filter-summary .knowledge-pager {
+    margin-inline-start: 0;
+    inline-size: 100%;
+  }
+  :root:root:root .knowledge-filter-summary .pager {
+    justify-content: space-between;
+  }
+  :root:root:root table.knowledge-table:not(:has(.roster-check)) td[data-label='Actions']::before {
+    content: none;
+  }
+  /* Room under the last item for the floating notifications button in the corner. */
+  :root:root:root #main-content {
+    padding-block-end: 72px;
+  }
+}
+
+/* A switch is a ghost button with 6 px of padding; pull it out by that much so its track meets the right edge like the chips. */
+:root:root:root .sec-control > .switch-control:last-child {
+  margin-inline-end: -6px;
+}
+@media (max-width: 640px) {
+  :root:root:root .sec-inline {
+    margin-inline-start: 0;
+  }
+}
+
+/* ---------- 48. Sign-in page: first administrator, demo accounts, create account; open sign-up on Domains ---------- */
+:root:root:root .login-start {
+  display: grid;
+  gap: 10px;
+  margin-block-end: var(--space-3);
+  padding: 12px 14px;
+  border: 1px solid var(--edge);
+  border-radius: 12px;
+  background: var(--inset);
+}
+:root:root:root .login-start p {
+  margin: 0;
+}
+:root:root:root .login-panel-title {
+  margin: 0 0 4px;
+  font-size: 1.125rem;
+}
+:root:root:root .access-sign-up {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+:root:root:root .access-sign-up > span {
+  display: grid;
+  gap: 2px;
+}
+
+/* ---------- 49. Domain group picker: search, chosen chips, a list to pick from ---------- */
+:root:root:root .group-picker {
+  display: grid;
+  gap: 10px;
+}
+:root:root:root .group-picker-list {
+  max-block-size: 320px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root:root:root .group-picker-list button[aria-selected='true'] {
+  background: var(--card-hover, var(--inset));
+}
+:root:root:root .group-picker-check {
+  margin-inline-start: auto;
+  flex: none;
+  color: var(--accent);
+}
+
+/* ---------- 50. Query settings: a gap between model rows and one visible hover fill in every theme ---------- */
+:root {
+  --query-row-hover: rgba(0, 0, 0, 0.07);
+  --query-row-hover-selected: rgba(0, 0, 0, 0.11);
+}
+:root[data-color-mode='dark'] {
+  --query-row-hover: rgba(255, 255, 255, 0.08);
+  --query-row-hover-selected: rgba(255, 255, 255, 0.12);
+}
+:root[data-theme^='blur-'] {
+  --query-row-hover: var(--blur-interaction-fill);
+  --query-row-hover-selected: var(--selection-row-hover);
+}
+:root:root:root .query-settings-dialog .query-model-list {
+  display: grid;
+  gap: 4px;
+}
+/* The AI / Search dropdown sits on the Models label line, as short as the Tone and Options labels, with room below it. */
+:root:root:root .query-settings-dialog .query-model-heading {
+  min-block-size: 28px;
+  margin-block: 0 8px;
+  padding-inline-end: 2px;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+:root:root:root .query-settings-dialog .query-model-heading > .select-control {
+  inline-size: 6.5rem;
+  flex: 0 0 6.5rem;
+}
+:root:root:root .query-settings-dialog .query-settings-group > .query-settings-label {
+  display: flex;
+  align-items: center;
+  min-block-size: 28px;
+  margin: 0 5px 8px;
+}
+:root:root:root .query-settings-dialog .query-model-heading > .query-settings-label {
+  margin: 0 5px;
+}
+:root:root:root .query-settings-dialog .query-model-heading .select-trigger {
+  min-block-size: 28px;
+  block-size: 28px;
+  padding-block: 0;
+  padding-inline: 10px 8px;
+  font-size: var(--text-sm, 0.875rem);
+}
+:root:root:root
+  .query-settings-dialog
+  .query-settings-group
+  :is(.menu-row, [role='menuitemcheckbox'], [role='menuitemradio']):not(:disabled):is(
+    :hover,
+    :focus-visible
+  ) {
+  background: var(--query-row-hover);
+}
+:root:root:root
+  .query-settings-dialog
+  .query-settings-group
+  :is(.menu-row, [role='menuitemradio'])[aria-checked='true']:not(:disabled):is(
+    :hover,
+    :focus-visible
+  ) {
+  background: var(--query-row-hover-selected);
+}
+/* ---------- 51. Guides, pickers and the Developers tab ---------- */
+/* Key facts read as a bulleted list. A base reset clears list markers, and grid items lose them, so the list stays a block. */
+:root:root:root .tab-guide-points {
+  display: block;
+  margin: 0;
+  padding-inline-start: 1.4em;
+  line-height: 1.5;
+  list-style: disc outside;
+}
+:root:root:root .tab-guide-points > li {
+  display: list-item;
+  padding-inline-start: 2px;
+}
+:root:root:root .tab-guide-points > li + li {
+  margin-block-start: 4px;
+}
+:root:root:root .tab-guide-points > li::marker {
+  color: var(--accent);
+}
+:root:root:root .group-picker-list button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+:root:root:root .group-picker-list button:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+:root:root:root .person-picker {
+  display: grid;
+  gap: 10px;
+}
+:root:root:root .dev-panel code {
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 0.92em;
+}
+:root:root:root .dev-code {
+  display: grid;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--inset, var(--solid));
+  overflow: hidden;
+}
+:root:root:root .dev-code-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: 4px 6px 4px 12px;
+  border-block-end: 1px solid var(--line);
+  color: var(--muted);
+  font-size: var(--text-small);
+}
+:root:root:root .dev-code pre {
+  margin: 0;
+  padding: 12px;
+  overflow-x: auto;
+  font-size: 13px;
+  line-height: 1.5;
+  white-space: pre;
+}
+:root:root:root .dev-endpoints {
+  table-layout: auto;
+}
+:root:root:root .dev-endpoints :is(th, td) {
+  text-align: start;
+}
+:root:root:root .dev-endpoints :is(th, td):first-child {
+  inline-size: 1%;
+  min-inline-size: 0;
+  white-space: nowrap;
+}
+:root:root:root .dev-endpoints td code {
+  overflow-wrap: anywhere;
+}
+
+/* ---------- 52. Add people to a group: one search, ticked rows, members below ---------- */
+:root:root:root .members-dialog .members-section {
+  display: grid;
+  gap: 8px;
+}
+:root:root:root .members-dialog .members-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  min-block-size: 36px;
+}
+:root:root:root .members-dialog .members-head h3 {
+  margin: 0 auto 0 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+:root:root:root .members-dialog .members-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-secondary, var(--muted));
+}
+:root:root:root .members-dialog .members-move {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+:root:root:root .members-dialog .members-move .select-control {
+  inline-size: 12rem;
+}
+:root:root:root .members-dialog .members-list {
+  display: grid;
+  gap: 2px;
+  max-block-size: 18rem;
+  overflow-y: auto;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+:root:root:root .members-dialog .members-list > li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border-radius: 8px;
+  padding-inline-end: 4px;
+}
+:root:root:root .members-dialog .members-list > li:hover {
+  background: var(--hover-fill);
+}
+:root:root:root .members-dialog .members-person {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 10px;
+  min-inline-size: 0;
+  padding: 6px 8px;
+  cursor: pointer;
+}
+:root:root:root .members-dialog .members-person .sec-icon {
+  display: inline-grid;
+  place-items: center;
+  inline-size: 32px;
+  block-size: 32px;
+  flex: none;
+  border-radius: 8px;
+}
+:root:root:root .members-dialog .members-text {
+  display: grid;
+  min-inline-size: 0;
+}
+:root:root:root .members-dialog .members-text :is(strong, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+:root:root:root .members-dialog .members-text small {
+  color: var(--text-secondary, var(--muted));
+}
+
+/* ---------- Tags in the chat box and linked items in reminders: crisp labelled tags, not soft pills ---------- */
+:root:root:root :is(.ask-scope-chip, .link-picker-chip) {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  block-size: 30px;
+  padding: 0 3px 0 8px;
+  border: 1px solid color-mix(in srgb, var(--accent, var(--text)) 32%, var(--line));
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--accent, var(--text)) 9%, var(--solid, var(--field)));
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+  color: var(--text);
+  font-size: 13px;
+  line-height: 1;
+}
+:root:root:root .ask-scope-chip > svg,
+:root:root:root .ask-scope-chip > .item-icon {
+  color: var(--accent, var(--muted));
+}
+:root:root:root .link-picker-chip-group {
+  padding: 3px 6px;
+  border-radius: 5px;
+  background: color-mix(in srgb, var(--text) 8%, transparent);
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+:root:root:root :is(.ask-scope-chip, .link-picker-chip) .button {
+  inline-size: 24px;
+  block-size: 24px;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  padding: 0;
+  border-radius: 6px;
+  flex: none;
+  color: var(--muted);
+}
+:root:root:root :is(.ask-scope-chip, .link-picker-chip) .button:hover {
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+  color: var(--text);
+}
+:root:root:root :is(.ask-scope-chip, .link-picker-chip) .button svg {
+  inline-size: 12px;
+  block-size: 12px;
+}

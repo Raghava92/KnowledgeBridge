@@ -1,0 +1,633 @@
+/* The Blur palettes share the existing app tokens and keep their scenic layer outside the app root. */
+:root[data-theme='blur-dark'] {
+  color-scheme: dark;
+  --bg-base: #0b1112;
+  --blur-scene-bg:
+    radial-gradient(ellipse 58% 66% at 18% 23%, rgb(33 83 96 / 0.38), transparent 76%),
+    radial-gradient(ellipse 55% 61% at 74% 30%, rgb(34 72 77 / 0.28), transparent 77%),
+    radial-gradient(ellipse 48% 53% at 54% 83%, rgb(101 79 47 / 0.24), transparent 72%),
+    radial-gradient(ellipse 50% 55% at 24% 76%, rgb(20 69 64 / 0.25), transparent 71%),
+    linear-gradient(143deg, #101c20, #0c1517 54%, #0a1010);
+  --surface-sidebar-rail: rgb(12 26 28 / 0.25);
+  --surface-sidebar-expanded: rgb(17 34 36 / 0.61);
+  --surface-frosted-panel: rgb(255 255 255 / 0.045);
+  --surface-card: rgb(255 255 255 / 0.065);
+  --surface-card-hover: rgb(255 255 255 / 0.115);
+  --surface-reading-pane: rgb(16 29 29 / 0.39);
+  --surface-composer: rgb(219 248 249 / 0.075);
+  --surface-input: rgb(255 255 255 / 0.09);
+  --surface-flyout-acrylic: rgb(26 43 46 / 0.61);
+  --blur-strength: var(--dark-blur-strength, 1);
+  --blur-flyout-radius: 30px;
+  --blur-shell-saturation: 0.18;
+  --border-hairline: rgb(255 255 255 / 0.14);
+  --blur-primary-fill: #f2f8f7;
+  --blur-primary-ink: #122021;
+  --blur-primary-hover: #e6e6e6;
+  --border-card: rgb(255 255 255 / 0.135);
+  --border-input: rgb(255 255 255 / 0.21);
+  --divider: rgb(255 255 255 / 0.1);
+  --accent-primary: #32e5ab;
+  --accent-primary-hover: #62f3c3;
+  --accent-on-primary: #061410;
+  --text-primary: #f2f8f7;
+  --text-secondary: #dce8e7;
+  --text-muted: #c1d0cd;
+  --control-bg: rgb(255 255 255 / 0.115);
+  --control-bg-hover: rgb(255 255 255 / 0.18);
+  --shadow-card: 0 6px 24px rgb(0 0 0 / 0.24);
+  --shadow-flyout: 0 16px 42px rgb(0 0 0 / 0.5);
+  --solid-fallback: #19282a;
+  --danger-text: #ff99a4;
+  --danger-bg-hover: rgb(249 112 102 / 0.12);
+  --danger-border: rgb(249 112 102 / 0.28);
+  --success-text: #6ccb5f;
+  --readable-accent: var(--accent-primary);
+  --readable-muted: #c0cfcd;
+}
+
+:root[data-theme='blur-light'] {
+  color-scheme: light;
+  --bg-base: #eef3f1;
+  --blur-scene-bg:
+    radial-gradient(
+      ellipse 52% 58% at 74% 34%,
+      rgb(193 219 227 / 0.68),
+      rgb(215 231 236 / 0.31) 48%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 46% 52% at 52% 84%,
+      rgb(238 224 202 / 0.78),
+      rgb(244 236 222 / 0.32) 48%,
+      transparent 72%
+    ),
+    radial-gradient(ellipse 54% 58% at 16% 22%, rgb(194 222 232 / 0.68), transparent 70%),
+    radial-gradient(ellipse 42% 48% at 22% 78%, rgb(192 217 222 / 0.49), transparent 68%),
+    linear-gradient(145deg, #f4f7f6 0%, #edf2f0 55%, #e7eeec 100%);
+  --surface-sidebar-rail: rgb(249 253 251 / 0.19);
+  --surface-sidebar-expanded: rgb(249 253 251 / 0.51);
+  --surface-frosted-panel: rgb(255 255 255 / 0.48);
+  --surface-card: rgb(255 255 255 / 0.62);
+  --surface-card-hover: rgb(255 255 255 / 0.78);
+  --surface-reading-pane: rgb(255 255 255 / 0.86);
+  --surface-composer: rgb(255 255 255 / 0.59);
+  --surface-input: rgb(255 255 255 / 0.57);
+  --surface-flyout-acrylic: rgb(239 248 251 / 0.6);
+  --blur-strength: var(--light-blur-strength, 1);
+  --blur-flyout-radius: 28px;
+  --blur-shell-saturation: 0.3;
+  --border-hairline: rgb(15 30 26 / 0.1);
+  --border-card: rgb(15 30 26 / 0.09);
+  --border-input: rgb(15 30 26 / 0.14);
+  --divider: rgb(15 30 26 / 0.08);
+  --accent-primary: #007f53;
+  --accent-primary-hover: #0b7353;
+  --accent-on-primary: #ffffff;
+  --text-primary: #20333d;
+  --text-secondary: #2c4654;
+  --text-muted: #3f5b67;
+  --control-bg: rgb(255 255 255 / 0.49);
+  --control-bg-hover: rgb(112 163 179 / 0.22);
+  --shadow-card: 0 4px 18px rgb(10 24 20 / 0.06);
+  --shadow-flyout: 0 14px 36px rgb(10 24 20 / 0.2);
+  --solid-fallback: #f9fbfa;
+  --readable-accent: #00704b;
+  --readable-muted: #395662;
+}
+
+:root[data-theme^='blur-'] {
+  --glass-blur-shell: blur(calc(32px * var(--blur-strength)))
+    saturate(calc(1 + var(--blur-shell-saturation) * var(--blur-strength)));
+  --glass-blur-flyout: blur(calc(var(--blur-flyout-radius) * var(--blur-strength)))
+    saturate(calc(1 + 0.12 * var(--blur-strength)));
+  --blur-shell-effect: var(--glass-blur-shell);
+  --glass-transparency: clamp(0%, calc(var(--blur-strength) * 100%), 100%);
+  --glass-fade: clamp(0%, calc((var(--blur-strength) - 1) * 36%), 27%);
+  --selection-row-bg: color-mix(in srgb, var(--text-primary) 12%, transparent);
+  --selection-row-hover: color-mix(in srgb, var(--text-primary) 17%, transparent);
+  --bg-mica-base: var(--bg-base);
+  --surface-card-secondary: var(--control-bg);
+  --control-bg-active: var(--selection-row-hover);
+  --border-control: var(--border-input);
+  --border-control-top: var(--border-input);
+  --border-control-bottom: var(--border-input);
+  --border-card-hover: var(--border-hairline);
+  --hover-fill: var(--control-bg-hover);
+  --side-hover: var(--blur-interaction-fill);
+  --side-selected: var(--selection-row-bg);
+  --selection-fill: var(--selection-row-bg);
+  --selection-text: var(--text-primary);
+  --accent-soft: var(--selection-row-bg);
+  --accent-text: var(--readable-accent);
+  --accent-primary-active: var(--blur-primary-hover, var(--accent-primary-hover));
+  --accent: var(--readable-accent);
+  accent-color: var(--readable-accent);
+  --primary-fill: var(--blur-primary-fill, var(--readable-accent));
+  --primary-text: var(--blur-primary-ink, var(--accent-on-primary));
+  --subtle: var(--readable-muted);
+  --flyout-blur: var(--glass-blur-flyout);
+  --specular-top: 0 0 0 transparent;
+  --shadow-composer: none;
+}
+
+:root[data-theme^='blur-'] body::before {
+  content: none;
+}
+:root[data-theme^='blur-'] .blur-scene {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  contain: strict;
+  background: var(--blur-scene-bg, none);
+  background-color: var(--bg-base);
+}
+:root[data-theme^='blur-'] #root {
+  position: relative;
+  z-index: 1;
+  background: transparent;
+}
+:root[data-theme^='blur-'] .workspace > .sidebar.surface {
+  background: color-mix(
+    in srgb,
+    color-mix(
+      in srgb,
+      var(--surface-sidebar-rail) var(--glass-transparency),
+      var(--solid-fallback)
+    ),
+    transparent var(--glass-fade)
+  );
+  border-color: var(--border-hairline);
+  border-inline-end: 1px solid transparent;
+  -webkit-backdrop-filter: var(--blur-shell-effect);
+  backdrop-filter: var(--blur-shell-effect);
+  box-shadow: none;
+}
+:root[data-theme^='blur-'] .workspace > .sidebar.surface[data-mode='expanded'] {
+  background: color-mix(
+    in srgb,
+    color-mix(
+      in srgb,
+      var(--surface-sidebar-expanded) var(--glass-transparency),
+      var(--solid-fallback)
+    ),
+    transparent var(--glass-fade)
+  );
+  box-shadow: var(--shadow-flyout);
+  animation-fill-mode: backwards;
+}
+/* The rail has only the already-soft static scene behind it; reserve filtering for the expanded panel. */
+:root[data-theme^='blur-'] .workspace > .sidebar.surface:not([data-peek]) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+/* Repeated cards use a translucent fill without putting a separate blur layer on each card. */
+:root[data-theme^='blur-'][data-color-mode='dark']
+  :is(.models-page .managed-models > li, .plugin-card, .integration-card) {
+  background: var(--surface-card);
+  box-shadow: none;
+}
+:root:root[data-theme^='blur-'] :is(.management-panel, .appearance-grid > .settings-card) {
+  background: color-mix(
+    in srgb,
+    color-mix(
+      in srgb,
+      var(--surface-frosted-panel) var(--glass-transparency),
+      var(--solid-fallback)
+    ),
+    transparent var(--glass-fade)
+  );
+  border: 1px solid var(--border-card);
+  box-shadow: none;
+}
+:root[data-theme^='blur-'] .thinking-panel {
+  background: var(--blur-thinking-surface);
+  border-color: var(--border-card);
+  box-shadow: var(--shadow-flyout);
+  -webkit-backdrop-filter: var(--glass-blur-flyout);
+  backdrop-filter: var(--glass-blur-flyout);
+}
+:root[data-theme^='blur-'] :is(.answer-card, .search-answer-card, .document-surface) {
+  background: var(--surface-reading-pane);
+  border: 1px solid var(--border-card);
+  box-shadow: none;
+}
+:root[data-theme^='blur-']
+  :is(.citation-card, .folder-tile, .integration-card, .productivity-card) {
+  box-shadow: none;
+}
+:root[data-theme^='blur-'] :is(.navigation a, .sidebar-utility)[aria-current='page'] {
+  background: var(--selection-row-bg);
+  border-color: var(--border-hairline);
+  box-shadow: none;
+}
+:root[data-theme^='blur-'] :is(.navigation a, .sidebar-utility)[aria-current='page']:hover {
+  --side-selected: var(--selection-row-hover);
+}
+:root[data-theme^='blur-']
+  :is(
+    .knowledge-table--roster tbody > tr[data-selected] > td,
+    .folder-grid-item[data-selected] .folder-tile
+  ) {
+  background: var(--blur-knowledge-selection);
+}
+:root[data-theme^='blur-'] .folder-grid-item[data-selected] .folder-tile {
+  border-color: var(--border-card);
+}
+:root[data-theme='blur-light']:not([data-contrast='high'])
+  :is(input[type='checkbox'], .multiselect-box) {
+  --blur-check-edge: #839188;
+}
+:root[data-theme='blur-light']:not([data-contrast='high'])
+  :is(
+    input[type='checkbox']:checked,
+    input[type='checkbox']:checked:hover:not(:disabled),
+    .multiselect-box[data-checked='true']
+  ) {
+  border-color: var(--blur-check-edge);
+}
+:root[data-theme='blur-dark'] .folder-grid-item[data-selected] .folder-tile svg {
+  color: var(--blur-primary-fill);
+}
+:root[data-theme^='blur-']
+  :is(
+    .folder-grid-item:not([data-selected]) .folder-tile:hover,
+    .knowledge-table tr[data-knowledge-id]:not([data-selected]):hover > td
+  ) {
+  background: var(--blur-knowledge-hover);
+}
+:root[data-theme^='blur-'] .knowledge-table .text-link {
+  color: var(--text-primary);
+}
+:root[data-theme^='blur-']
+  :is(input[type='checkbox'], input[type='radio'], .multiselect-box, .fp-day, .fp-col button) {
+  --primary-fill: var(--text-primary);
+  --primary-text: var(--bg-base);
+  accent-color: var(--text-primary);
+}
+:root[data-theme='blur-light']:not([data-contrast='high'])
+  :is(input[type='checkbox'], input[type='radio'], .multiselect-box) {
+  --primary-fill: var(--blur-selection-check);
+  --primary-text: var(--blur-selection-ink);
+  accent-color: var(--primary-fill);
+}
+:root[data-theme^='blur-'] .button-primary:not(:disabled) {
+  background: var(--primary-fill);
+  border-color: var(--primary-fill);
+}
+:root[data-theme^='blur-'] .button-primary:not(:disabled):hover {
+  background: var(--blur-primary-hover, var(--accent-primary-hover));
+  border-color: var(--blur-primary-hover, var(--accent-primary-hover));
+}
+:root[data-theme^='blur-'] :is(.button, .select-trigger):focus-visible {
+  outline: 2px solid var(--readable-accent);
+  outline-offset: 2px;
+}
+
+/* A single translucent surface per overlay keeps glyphs and nested controls sharp. */
+:root[data-theme^='blur-'] {
+  --blur-dialog-scrim: rgb(19 27 33 / 0.2);
+  --blur-interaction-fill: rgb(100 152 169 / 0.19);
+  --blur-knowledge-selection: rgb(255 253 246 / 0.82);
+  --blur-knowledge-hover: rgb(255 255 255 / 0.41);
+  --blur-selection-check: #fcf9ef;
+  --blur-selection-ink: #384d43;
+  --blur-thinking-surface: rgb(243 249 250 / 0.96);
+  --timeline-line: #748d95;
+  --timeline-node: #587983;
+
+  --blur-focus-ring: color-mix(in srgb, var(--text-primary) 57%, transparent);
+  --sw-off: #767676;
+  --sw-off-inset: inset 0 0 0 1px #535353;
+}
+:root[data-theme^='blur-'][data-color-mode='dark'] {
+  --blur-dialog-scrim: rgb(0 0 0 / 0.31);
+  --blur-interaction-fill: rgb(255 255 255 / 0.085);
+  --blur-knowledge-selection: rgb(255 255 255 / 0.075);
+  --blur-knowledge-hover: rgb(255 255 255 / 0.042);
+  --blur-thinking-surface: rgb(25 42 43 / 0.62);
+  --timeline-line: #929292;
+  --timeline-node: #b8b8b8;
+
+  --sw-off: #565656;
+  --sw-off-inset: inset 0 0 0 1px #9f9f9f;
+}
+
+:root[data-theme^='blur-']
+  :is(
+    .select-options,
+    .overflow-menu-list,
+    .query-menu-panel,
+    .search-options-menu,
+    .scope-menu,
+    .slash-menu,
+    .file-chooser-menu,
+    .export-options,
+    .remind-panel,
+    .table-picker,
+    .app-dialog[open],
+    .fluent-popover,
+    .app-tooltip,
+    .pal-toast,
+    .security-reminder
+  ) {
+  background: color-mix(
+    in srgb,
+    color-mix(
+      in srgb,
+      var(--surface-flyout-acrylic) var(--glass-transparency),
+      var(--solid-fallback)
+    ),
+    transparent var(--glass-fade)
+  );
+  border-color: var(--border-card);
+  box-shadow: var(--shadow-flyout);
+  -webkit-backdrop-filter: var(--glass-blur-flyout);
+  backdrop-filter: var(--glass-blur-flyout);
+}
+:root[data-theme^='blur-']
+  :is(
+    .select-options,
+    .overflow-menu-list,
+    .query-menu-panel,
+    .search-options-menu,
+    .scope-menu,
+    .slash-menu,
+    .file-chooser-menu,
+    .export-options,
+    .app-dialog[open],
+    .pal-toast:not([data-leaving])
+  ) {
+  animation-fill-mode: backwards;
+}
+:root[data-theme^='blur-'] .app-dialog::backdrop {
+  background: var(--blur-dialog-scrim);
+}
+/* An entrance animation may create a temporary backdrop root. Release it when the route settles. */
+:root[data-theme^='blur-'] .content-canvas > main > * {
+  animation-fill-mode: backwards;
+}
+
+/* Composer menus can still sample the page because the blur lives on the surface behind them. */
+:root:root[data-theme^='blur-'] :is(.query-composer, .surface.query-composer) {
+  background: transparent;
+  border-color: transparent !important;
+  box-shadow: none;
+}
+:root[data-theme^='blur-'] .query-composer::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: inherit;
+  background: color-mix(
+    in srgb,
+    color-mix(in srgb, var(--surface-composer) var(--glass-transparency), var(--solid-fallback)),
+    transparent var(--glass-fade)
+  );
+  border: 1px solid var(--border-card);
+  box-shadow: var(--shadow-card);
+  -webkit-backdrop-filter: var(--glass-blur-flyout);
+  backdrop-filter: var(--glass-blur-flyout);
+}
+:root[data-theme^='blur-']
+  :is(.overflow-menu > .button, .query-composer :is(.search-options-trigger, .select-trigger)) {
+  background: var(--control-bg);
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--text-primary);
+}
+:root[data-theme^='blur-']
+  :is(.overflow-menu > .button, .query-composer :is(.search-options-trigger, .select-trigger)):not(
+    :disabled
+  ):is(:hover, :focus-visible, [aria-expanded='true']) {
+  background: var(--control-bg-hover);
+  color: var(--text-primary);
+}
+
+:root[data-theme^='blur-']
+  :is(
+    .query-options button,
+    .query-menu-panel .menu-row,
+    .overflow-menu-list button,
+    .select-option,
+    .scope-menu .scope-picks button,
+    .export-options button,
+    .file-chooser-menu button,
+    .slash-menu button,
+    .navigation a,
+    .sidebar-utility
+  ):where(:not(:disabled):not([aria-disabled='true'])):is(:hover, :focus-visible) {
+  background: var(--blur-interaction-fill);
+}
+:root[data-theme^='blur-']
+  :is(
+    .select-option[aria-selected='true'],
+    .scope-menu .scope-picks button[data-active='true'],
+    .query-menu-panel .menu-row[aria-checked='true']
+  ) {
+  background: var(--selection-row-bg);
+  color: var(--text-primary);
+}
+:root[data-theme^='blur-']
+  :is(
+    .select-option[aria-selected='true'],
+    .scope-menu .scope-picks button[data-active='true'],
+    .query-menu-panel .menu-row[aria-checked='true']
+  ):is(:hover, :focus-visible) {
+  background: var(--selection-row-hover);
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root[data-theme='blur-dark'] {
+    --surface-sidebar-rail: #101819;
+    --surface-frosted-panel: #151f20;
+    --surface-card: #172324;
+    --surface-reading-pane: #0f1718;
+    --surface-flyout-acrylic: #182526;
+  }
+  :root[data-theme='blur-light'] {
+    --surface-sidebar-rail: #f4f7f6;
+    --surface-frosted-panel: #f8faf9;
+    --surface-card: #ffffff;
+    --surface-reading-pane: #ffffff;
+    --surface-flyout-acrylic: #ffffff;
+  }
+  :root[data-theme^='blur-'] {
+    --surface-sidebar-expanded: var(--surface-sidebar-rail);
+    --surface-composer: var(--surface-reading-pane);
+    --surface-input: var(--surface-reading-pane);
+    --blur-thinking-surface: var(--surface-reading-pane);
+  }
+}
+
+:root[data-theme^='blur-'][data-color-mode='dark'][data-contrast='high'] {
+  --text-primary: #ffffff;
+  --text-secondary: #e3e6ec;
+  --text-muted: #c6cad3;
+  --readable-muted: var(--text-muted);
+  --border-card: rgb(255 255 255 / 0.28);
+  --border-input: rgb(255 255 255 / 0.44);
+}
+:root[data-theme^='blur-'][data-color-mode='light'][data-contrast='high'] {
+  --text-primary: #000000;
+  --text-secondary: #262b33;
+  --text-muted: #3a414d;
+  --readable-muted: var(--text-muted);
+  --border-card: rgb(0 0 0 / 0.24);
+  --border-input: rgb(0 0 0 / 0.42);
+}
+@media (prefers-reduced-transparency: reduce), (forced-colors: active) {
+  :root[data-theme^='blur-'] {
+    --glass-blur-shell: none;
+    --glass-blur-flyout: none;
+    --surface-sidebar-expanded: var(--surface-sidebar-rail);
+    --surface-flyout-acrylic: var(--surface-reading-pane);
+    --surface-composer: var(--surface-reading-pane);
+    --surface-input: var(--surface-reading-pane);
+    --blur-thinking-surface: var(--surface-reading-pane);
+  }
+  :root[data-theme^='blur-'] .blur-scene {
+    background-image: none;
+  }
+  :root[data-theme='blur-dark'] {
+    --surface-sidebar-rail: #10191a;
+    --surface-frosted-panel: #172528;
+    --surface-card: #152021;
+    --surface-reading-pane: #0e1617;
+  }
+  :root[data-theme='blur-light'] {
+    --surface-sidebar-rail: #f5f7f6;
+    --surface-frosted-panel: #f9fbfa;
+    --surface-card: #ffffff;
+    --surface-reading-pane: #ffffff;
+  }
+}
+@media (forced-colors: active) {
+  :root[data-theme^='blur-'] .query-composer {
+    outline: 1px solid CanvasText;
+  }
+  :root[data-theme^='blur-'] .query-composer:focus-within {
+    outline: 2px solid Highlight;
+  }
+  :root[data-theme^='blur-'] * {
+    border-color: CanvasText;
+  }
+  :root[data-theme^='blur-'] :is(.switch-track, .search-options-switch) {
+    outline: 1px solid ButtonText;
+  }
+  :root[data-theme^='blur-'] [aria-checked='true'] :is(.switch-track, .search-options-switch) {
+    outline-color: Highlight;
+  }
+  :root[data-theme^='blur-'] :is(.button, .select-trigger):focus-visible {
+    outline-color: Highlight;
+  }
+  :root[data-theme^='blur-']
+    :is(
+      .select-option[aria-selected='true'],
+      .scope-picks button[data-active='true'],
+      .navigation a[aria-current='page']
+    ) {
+    outline: 1px solid Highlight;
+    outline-offset: -2px;
+  }
+}
+
+:root[data-theme='blur-light'] .table-picker-grid button {
+  background: var(--blur-knowledge-hover);
+}
+:root[data-theme='blur-light'] .table-picker-grid button[data-on='true'] {
+  background: rgb(90 150 170 / 0.58);
+}
+:root[data-theme='blur-light'] .table-picker-grid button:focus-visible {
+  outline: 2px solid #386b7b;
+}
+
+:root[data-theme^='blur-'] .thinking-steps > li {
+  color: var(--text-primary);
+}
+:root[data-theme^='blur-'] .thinking-panel {
+  color: var(--text-primary);
+  animation-fill-mode: backwards;
+}
+.thinking-panel h2:focus:not(:focus-visible) {
+  outline: none;
+}
+
+@media (forced-colors: none) {
+  :root[data-theme^='blur-'] .public-page {
+    background: transparent;
+  }
+  :root[data-theme^='blur-'] .home-header {
+    background: color-mix(
+      in srgb,
+      color-mix(
+        in srgb,
+        var(--surface-flyout-acrylic) var(--glass-transparency),
+        var(--solid-fallback)
+      ),
+      transparent var(--glass-fade)
+    );
+    -webkit-backdrop-filter: var(--glass-blur-flyout);
+    backdrop-filter: var(--glass-blur-flyout);
+  }
+}
+/* Dialogs use one acrylic surface and one scrim. The backdrop itself only dims. */
+:root[data-theme='blur-dark'] {
+  --dialog-glass-fill: rgb(24 41 43 / 0.45);
+}
+:root[data-theme='blur-light'] {
+  --dialog-glass-fill: rgb(244 249 249 / 0.58);
+}
+/* Full-height form dialogs (add a model, a plugin or knowledge) are mostly dark fields with nothing light behind them,
+   so in the dark theme their glass is lifted a step to read as clearly as the smaller dialogs. */
+:root[data-theme='blur-dark'] :is(.model-editor-dialog, .knowledge-entry-dialog, .plugin-dialog) {
+  --dialog-glass-fill: rgb(44 63 66 / 0.58);
+}
+@media (prefers-reduced-transparency: no-preference) and (forced-colors: none) {
+  /* Keep a single, bounded blur on these short-lived search surfaces. */
+  :root:root[data-theme^='blur-']
+    :is(.app-dialog[open], .sidebar[data-peek], .thinking-panel[open]) {
+    --glass-blur-flyout: blur(calc(16px * var(--blur-strength)));
+  }
+  :root:root[data-theme^='blur-'] .workspace > .sidebar[data-peek] {
+    -webkit-backdrop-filter: var(--glass-blur-flyout);
+    backdrop-filter: var(--glass-blur-flyout);
+  }
+  :root:root[data-theme^='blur-']
+    :is(
+      .select-options,
+      .overflow-menu-list,
+      .file-chooser-menu,
+      .export-options,
+      .remind-panel,
+      .table-picker,
+      .selection-dock
+    ) {
+    background: color-mix(
+      in srgb,
+      var(--surface-flyout-acrylic) var(--glass-transparency),
+      var(--solid-fallback)
+    );
+    -webkit-backdrop-filter: var(--glass-blur-flyout);
+    backdrop-filter: var(--glass-blur-flyout);
+  }
+}
+
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root:root[data-theme^='blur-']
+    :is(
+      .app-dialog[open],
+      .select-options,
+      .overflow-menu-list,
+      .file-chooser-menu,
+      .export-options,
+      .selection-dock
+    ) {
+    background: var(--solid-fallback);
+  }
+}
