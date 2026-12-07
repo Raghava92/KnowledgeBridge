@@ -22,7 +22,8 @@
 </p>
 
 <p align="center">
-  <a href="https://raghava92.github.io/KnowledgeBridge/">Website</a> ·
+  <a href="https://knowledgebridge-ksu.github.io">Project website</a> ·
+  <a href="https://raghava92.github.io/KnowledgeBridge/">Interface preview</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/SETUP.md">Setup Guide</a> ·
   <a href="docs/USER_MANUAL.md">User Manual</a> ·
@@ -337,6 +338,9 @@ cd frontend && npm run typecheck && npm run lint && npm test
 GitHub Actions runs these checks on every push, with browser, accessibility and container tests and secret and
 dependency scans. Development mode (`.\start.ps1 -Dev` or `./start.sh --dev`) is described in Part 3 of the
 [Setup Guide](docs/SETUP.md). Report security issues as described in the [Security Policy](SECURITY.md).
+
+This repository holds the finished v1.0 release. The team's full development history (commits, pull requests,
+issues and CI runs) is in [knowledgebridge-capstone](https://github.com/mjones6875/knowledgebridge-capstone).
 
 ## Team
 
