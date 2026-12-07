@@ -44,6 +44,10 @@ jobs:
           distribution: temurin
           java-version: '21'
           cache: maven
+      # The suites that store encrypted keys (models, groups, health) need a key-encryption key. A fresh random one per
+      # run keeps any key value out of the repository; on a developer machine it comes from backend/config/local.properties.
+      - name: Throw-away encryption key for this run
+        run: echo "KB_SECRET_KEY=$(openssl rand -base64 32)" >> "$GITHUB_ENV"
       - name: Backend tests
         run: mvn -B -f backend/pom.xml verify
 

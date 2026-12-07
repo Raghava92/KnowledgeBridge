@@ -1,0 +1,14 @@
+# Confirmed false positives for the secret scan (gitleaks). Each line is the fingerprint of one finding.
+# All are fixed dummy values that only the integration tests use: KB_SECRET_KEY decodes to "0123456789...", and the
+# Teams webhook key decodes to "teams-webhook...". No real secret is ever listed here; rotate and remove one instead.
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/CodeLoginIT.java:generic-api-key:42
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/BridgeIT.java:generic-api-key:67
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/BridgeIT.java:generic-api-key:68
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/BridgeIT.java:generic-api-key:72
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/GithubPluginIT.java:generic-api-key:50
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/PluginSignInAppIT.java:generic-api-key:33
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/OtherPluginsIT.java:generic-api-key:49
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/SigninOptionsIT.java:generic-api-key:48
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/SigninSecurityIT.java:generic-api-key:38
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/RecoveryIT.java:generic-api-key:51
+e7050cd0e388b56488303c122e163be9570cd566:backend/src/test/java/com/knowledgebridge/auth/PasskeySecondFactorIT.java:generic-api-key:34

@@ -14,7 +14,7 @@ This manual is organized into five parts:
 - **[Part 4. Technical design](#part-4-technical-design):** the architecture and the primary internal workflows.
 - **[Part 5. Development](#part-5-development):** the repository structure and extension points.
 
-To install and start KnowledgeBridge, follow the [Setup Guide](SETUP.md) first.
+To install and start KnowledgeBridge, follow the [Setup Guide](SETUP.md) first. The source code is at [github.com/Raghava92/KnowledgeBridge](https://github.com/Raghava92/KnowledgeBridge).
 
 ![An answer with its sources](screenshots/guide/04-answer.png)
 

@@ -37,12 +37,21 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '22'
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
       - name: npm audit (frontend, shipped packages, high and critical)
         working-directory: frontend
         run: npm audit --omit=dev --audit-level=high
+      # Trivy reads the backend's dependency tree from the local Maven cache. Without it, Trivy fetches every POM from
+      # Maven Central itself, which rate-limits GitHub's shared runners (429 Too Many Requests).
+      - name: Resolve backend dependencies into the Maven cache
+        run: mvn -B -q -f backend/pom.xml dependency:resolve
       - name: Trivy (backend Maven and frontend npm, high and critical)
         run: >-
-          docker run --rm -v "${{ github.workspace }}:/src" aquasec/trivy:0.77.0
+          docker run --rm -v "${{ github.workspace }}:/src" -v "$HOME/.m2:/root/.m2:ro" aquasec/trivy:0.77.0
           fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 /src
 
   launch-readiness:
