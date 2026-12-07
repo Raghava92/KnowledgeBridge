@@ -2,7 +2,7 @@
 # Build from the project root:  docker build -f deploy/docker/backend.Dockerfile -t knowledgebridge-backend .
 # Extra OCR languages: add apt packages (tesseract-ocr-deu, -fra, ...) and set KB_OCR_LANGUAGES=eng+deu+fra.
 
-FROM maven:3.9-eclipse-temurin-21 AS build
+FROM maven:3.10.0-eclipse-temurin-27 AS build
 WORKDIR /src
 COPY backend/pom.xml backend/pom.xml
 RUN mvn -B -q -f backend/pom.xml dependency:go-offline
