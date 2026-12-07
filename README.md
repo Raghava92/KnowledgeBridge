@@ -261,8 +261,36 @@ dependency scans. Development mode (`.\start.ps1 -Dev` or `./start.sh --dev`) is
 
 ## Team
 
-KnowledgeBridge was created by **Mukhesh Raghava Katragadda**, **Monika Juttiga**, **Praveen Kumar** and
-**Marlon Jones**.
+KnowledgeBridge was created by a team of four for the AI 7993 Master's capstone at Kennesaw State University.
+
+<table>
+  <tr>
+    <td align="center" valign="top" width="25%">
+      <a href="https://github.com/Raghava92"><img src="docs/team/mukhesh-raghava-katragadda.jpg" width="120" alt="Mukhesh Raghava Katragadda"></a><br>
+      <b>Mukhesh Raghava Katragadda</b><br>
+      <sub>Back end, front end, UI/UX and security lead</sub><br>
+      <a href="https://github.com/Raghava92">@Raghava92</a>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="https://github.com/monika431"><img src="docs/team/monika-juttiga.jpg" width="120" alt="Monika Juttiga"></a><br>
+      <b>Monika Juttiga</b><br>
+      <sub>Front end, UI/UX, video transcription and answers</sub><br>
+      <a href="https://github.com/monika431">@monika431</a>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="https://github.com/mech2soft"><img src="docs/team/praveen-kumar.jpg" width="120" alt="Praveen Kumar"></a><br>
+      <b>Praveen Kumar</b><br>
+      <sub>Architecture, GBrain search, API gateway and analytics</sub><br>
+      <a href="https://github.com/mech2soft">@mech2soft</a>
+    </td>
+    <td align="center" valign="top" width="25%">
+      <a href="https://github.com/mjones6875"><img src="docs/team/marlon-jones.jpg" width="120" alt="Marlon Jones"></a><br>
+      <b>Marlon Jones</b><br>
+      <sub>CI/CD, GitHub, deployment, sign-in and documentation</sub><br>
+      <a href="https://github.com/mjones6875">@mjones6875</a>
+    </td>
+  </tr>
+</table>
 
 ## License
 
