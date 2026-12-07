@@ -22,6 +22,7 @@
 </p>
 
 <p align="center">
+  <a href="https://raghava92.github.io/KnowledgeBridge/">Website</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="docs/SETUP.md">Setup Guide</a> ·
   <a href="docs/USER_MANUAL.md">User Manual</a> ·
@@ -132,13 +133,91 @@ Get-Content deploy\docker\.env.example | ForEach-Object {
 docker compose -f deploy/docker/compose.yml --env-file deploy/docker/.env up -d --build --wait
 ```
 
-**5. Open https://localhost.** Accept the local certificate, or trust it permanently as in
-[Setup Guide, Step 7](docs/SETUP.md#7-configure-the-local-certificate).
+**5. Open https://localhost** and continue with [First run](#first-run).
 
-### First sign-in
+## First run
 
-Select **Create the first administrator** and enter `KB_SETUP_TOKEN` from `deploy/docker/.env`. Then add an AI model,
-upload knowledge and ask your first question, as described in Part 2 of the [Setup Guide](docs/SETUP.md).
+Once the containers are running, complete these steps in order. They take about five minutes.
+
+### 1. Open the application and accept the certificate
+
+Open **https://localhost**. KnowledgeBridge creates its own certificate for `localhost`, so the browser first shows
+**Your connection isn't private**. This is expected for a local installation.
+
+- **Quickest:** select **Advanced**, then **Continue to localhost**. The warning may return in later sessions.
+- **Permanent:** trust the certificate once with the commands below (run in the project folder), then restart the
+  browser.
+
+Windows PowerShell (select **Yes** when Windows asks to install the certificate):
+
+```powershell
+docker compose -f deploy/docker/compose.yml --env-file deploy/docker/.env cp web:/data/caddy/pki/authorities/local/root.crt .\caddy-root.crt
+Import-Certificate -FilePath .\caddy-root.crt -CertStoreLocation Cert:\CurrentUser\Root
+```
+
+macOS:
+
+```sh
+docker compose -f deploy/docker/compose.yml --env-file deploy/docker/.env cp web:/data/caddy/pki/authorities/local/root.crt ./caddy-root.crt
+sudo security add-trusted-cert -d -r trustRoot -k /Library/Keychains/System.keychain caddy-root.crt
+```
+
+Linux:
+
+```sh
+docker compose -f deploy/docker/compose.yml --env-file deploy/docker/.env cp web:/data/caddy/pki/authorities/local/root.crt ./caddy-root.crt
+sudo cp caddy-root.crt /usr/local/share/ca-certificates/caddy-root.crt && sudo update-ca-certificates
+```
+
+### 2. Find your setup token
+
+The first administrator account is protected by a one-time **setup token**, created with the other secrets in
+`deploy/docker/.env`. Display it in the project folder:
+
+```powershell
+Select-String -Path deploy\docker\.env -Pattern '^KB_SETUP_TOKEN='     # Windows PowerShell
+```
+
+```sh
+grep '^KB_SETUP_TOKEN=' deploy/docker/.env                             # macOS or Linux
+```
+
+Copy only the text after the `=` sign. Keep the token private: never paste it into a chat, an email or a ticket. No
+other token is needed. The search service, GBrain, is connected to the backend automatically inside the containers.
+
+### 3. Create the administrator account
+
+1. On the home page, select **Sign in**, then **Create the first administrator**.
+2. Enter a name, an email address and a strong password of your choice. The email address is your sign-in name; no
+   email is sent during setup, so any address you will remember works for a local installation.
+3. Paste the setup token and select **Create and sign in**.
+
+Record the email address and password in a password manager: you need them for every later sign-in. Keep the setup
+token as well. If the administrator's password or second factor is ever lost, the sign-in link **Lost the
+administrator? Replace it** restores access with that token (see [Operations](docs/operations.md#locked-out-administrator)).
+
+### 4. Turn on two-factor sign-in
+
+Every account requires a second factor, and KnowledgeBridge asks for one immediately after the first sign-in:
+
+- **Authenticator app** (Microsoft Authenticator, Google Authenticator, 1Password, Bitwarden and others): scan the QR
+  code and enter the six-digit code; or
+- **Passkey**: Windows Hello, Touch ID, a security key or your phone.
+
+KnowledgeBridge then shows **backup codes**. Save them in your password manager; each one signs you in once if your
+phone or passkey is unavailable. You can change these options later under **Settings**, then **Security**.
+
+### 5. Add an AI model, upload knowledge and ask
+
+1. **AI models** (sparkle icon), then **Add model**: choose a provider, paste its API key and save. The key is checked,
+   stored encrypted and never shown again. To run models locally at no cost, use [Ollama](https://ollama.com/download).
+2. **Knowledge** (book icon), then **Add knowledge**: drop in files or folders. The sample files in
+   [`test-documents`](test-documents) are a good start. Items are ready when they show **Completed**.
+3. **Chat** (pencil icon): ask a question about what you uploaded. Select any numbered citation to open the exact
+   passage.
+
+Inviting colleagues, access groups and plugins are covered in Part 2 of the [Setup Guide](docs/SETUP.md). On a shared
+server, set `KB_SETUP_RECOVERY=false` in `deploy/docker/.env` once setup is complete, then start KnowledgeBridge again.
 
 To try the interface without a server, run `npm ci` and `npm run dev` in `frontend`, then open http://localhost:5173.
 
