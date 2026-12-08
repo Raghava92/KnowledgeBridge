@@ -320,6 +320,8 @@ generation and citation validation. See [Architecture](docs/USER_MANUAL.md#22-ar
 
 ## Documentation
 
+- [Presentation video](https://www.youtube.com/watch?v=VtqIlfj9aFI) and [project website](https://knowledgebridge-ksu.github.io/):
+  a recorded overview of KnowledgeBridge, its development process and architecture.
 - [Setup Guide](docs/SETUP.md) ([Word](docs/KnowledgeBridge_Setup_Guide.docx)): installation, configuration,
   deployment and troubleshooting.
 - [User Manual](docs/USER_MANUAL.md) ([Word](docs/KnowledgeBridge_Complete_User_Manual.docx)): using and administering
