@@ -259,7 +259,7 @@ balancer (until then, use sticky sessions):
   Fluent fallback icons behind a dynamic import, or move form schemas to `zod/mini`.
 - **Launch readiness (Preflight)**: [Preflight](https://preflight.sh/docs/) checks what is easy to forget before going
   live. Install it with `npm install -g @preflightsh/preflight`, then run `preflight scan --verbose` in two places:
-  - the project root (`preflight.yml`): AI and messaging services are really initialized, no secrets in tracked
+  - the project root (`preflight.yml`): AI and messaging services are actually initialized, no secrets in tracked
     files, npm dependencies of the web app and the TypeScript SDK, Python worker pins, title, description and social tags;
   - `frontend/` (`frontend/preflight.yml`): favicon, app icons and `site.webmanifest`, `robots.txt` (private app:
     crawlers stay out), `llms.txt` (tells agents to use the REST API, MCP or the SDKs), the static `404.html` and the

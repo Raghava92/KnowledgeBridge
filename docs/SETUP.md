@@ -242,7 +242,7 @@ macOS or Linux:
 
 The initial startup performs three operations:
 
-1. It creates the configuration file `deploy/docker/.env` with new random secrets: a database password, a master key and a one-time **setup token**. This file stays on your computer and is never uploaded to GitHub.
+1. It creates the configuration file `deploy/docker/.env` with unique, securely generated credentials: a database password, a master key and a one-time **setup token**. This file remains on the host and is excluded from version control.
 2. It builds the four components. This takes 10 to 20 minutes the first time; subsequent startups take seconds.
 3. It waits until all four components are healthy, then opens **[https://localhost](https://localhost)** in your browser.
 
@@ -254,7 +254,7 @@ The initial startup performs three operations:
 Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 ```
 
-If something is missing, the start script stops, names it, and gives the fix and the step of this guide that covers it. To see everything at once, without changing anything, run `.\start.ps1 -Check` (Windows) or `./start.sh --check` (macOS, Linux).
+If a prerequisite is missing, the start script stops, identifies it, and explains how to resolve it, with a reference to the relevant step of this guide. To see everything at once, without changing anything, run `.\start.ps1 -Check` (Windows) or `./start.sh --check` (macOS, Linux).
 
 ## 7. Configure the local certificate
 

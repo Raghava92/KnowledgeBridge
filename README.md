@@ -42,7 +42,7 @@ expert.
 
 ## Quick start
 
-There are two ways to install KnowledgeBridge. Both need the same prerequisites.
+KnowledgeBridge can be installed with a single script or step by step. Both methods use the same prerequisites.
 
 ### Prerequisites
 
@@ -52,15 +52,15 @@ There are two ways to install KnowledgeBridge. Both need the same prerequisites.
 | [Docker Desktop](https://docs.docker.com/desktop/) | Windows, macOS | Runs the four containers. Start it once and wait for **Engine running**. |
 | [Docker Engine](https://docs.docker.com/engine/install/) with the Compose plugin | Linux | Add your user to the `docker` group, then sign in again. |
 | [WSL 3 or newer](https://learn.microsoft.com/windows/wsl/install) | Windows | Run `wsl --install --no-distribution` as administrator and restart Windows. If WSL is already installed, run `wsl --update`. |
-| [OpenSSL](https://www.openssl.org/) | macOS, Linux | Creates the random secrets. Included with macOS and most Linux distributions. |
+| [OpenSSL](https://www.openssl.org/) | macOS, Linux | Generates secure credentials during setup. Included with macOS and most Linux distributions. |
 
-Everything else (Java, Node.js, PostgreSQL, GBrain, Caddy, transcription and OCR) is downloaded and built inside the
-containers. Nothing else is installed on your computer.
+All other components (Java, Node.js, PostgreSQL, GBrain, Caddy, transcription and OCR) are built inside the
+containers; no further software is installed on the host.
 
 ### Option 1: Express setup
 
-One command checks the prerequisites, creates the configuration with new random secrets, builds and starts all four
-containers, waits until they are healthy and opens the app.
+A single command verifies the prerequisites, generates the configuration with unique, securely generated credentials,
+builds and starts the four containers, waits until each reports healthy, and opens the application.
 
 ```sh
 git clone https://github.com/Raghava92/KnowledgeBridge.git
@@ -69,14 +69,14 @@ cd KnowledgeBridge
 .\start.ps1       # Windows PowerShell
 ```
 
-- The first start takes 10 to 20 minutes. Later starts take seconds.
-- If a prerequisite is missing, the script names it and gives the fix. `./start.sh --check` or `.\start.ps1 -Check`
+- The initial build takes 10 to 20 minutes; subsequent starts complete in seconds.
+- If a prerequisite is missing, the script identifies it and explains how to resolve it. `./start.sh --check` or `.\start.ps1 -Check`
   lists what is installed without changing anything.
 - If Windows blocks the script, run `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once.
 
 ### Option 2: Manual setup
 
-The same result, one step at a time.
+The following steps produce the same result manually.
 
 **1. Install the prerequisites.** On Windows, open PowerShell as administrator, run the command below, then restart
 Windows. `wsl --version` should then report version 3.0 or newer.
@@ -94,9 +94,10 @@ git clone https://github.com/Raghava92/KnowledgeBridge.git
 cd KnowledgeBridge
 ```
 
-**3. Create the configuration file** `deploy/docker/.env` from the template. Three settings start empty and each gets a
-new random value: the database password and the setup token (24 random bytes, hex) and the encryption key (32 random
-bytes, base64). The file stays on your computer and is ignored by Git.
+**3. Create the configuration file** `deploy/docker/.env` from the template. Three settings in the template are empty
+and must each receive a unique, randomly generated value: the database password and the setup token (24 bytes,
+hexadecimal) and the encryption key (32 bytes, Base64). The file remains on the host and is excluded from version
+control.
 
 macOS or Linux:
 
@@ -137,14 +138,14 @@ docker compose -f deploy/docker/compose.yml --env-file deploy/docker/.env up -d 
 
 ## First run
 
-Once the containers are running, complete these steps in order. They take about five minutes.
+Once the containers are running, complete the following steps in order. They take approximately five minutes.
 
 ### 1. Open the application and accept the certificate
 
 Open **https://localhost**. KnowledgeBridge creates its own certificate for `localhost`, so the browser first shows
 **Your connection isn't private**. This is expected for a local installation.
 
-- **Quickest:** select **Advanced**, then **Continue to localhost**. The warning may return in later sessions.
+- **Temporary:** select **Advanced**, then **Continue to localhost**. The warning may appear again in later sessions.
 - **Permanent:** trust the certificate once with the commands below (run in the project folder), then restart the
   browser.
 
@@ -171,8 +172,8 @@ sudo cp caddy-root.crt /usr/local/share/ca-certificates/caddy-root.crt && sudo u
 
 ### 2. Find your setup token
 
-The first administrator account is protected by a one-time **setup token**, created with the other secrets in
-`deploy/docker/.env`. Display it in the project folder:
+The first administrator account is protected by a one-time **setup token**, generated with the other credentials in
+`deploy/docker/.env`. To display it, run the following command in the project folder:
 
 ```powershell
 Select-String -Path deploy\docker\.env -Pattern '^KB_SETUP_TOKEN='     # Windows PowerShell
@@ -182,14 +183,14 @@ Select-String -Path deploy\docker\.env -Pattern '^KB_SETUP_TOKEN='     # Windows
 grep '^KB_SETUP_TOKEN=' deploy/docker/.env                             # macOS or Linux
 ```
 
-Copy only the text after the `=` sign. Keep the token private: never paste it into a chat, an email or a ticket. No
-other token is needed. The search service, GBrain, is connected to the backend automatically inside the containers.
+Copy only the value after the `=` sign and treat it as confidential; do not share it by chat, email or support ticket.
+No other token is required: the GBrain search service is connected to the back end automatically.
 
 ### 3. Create the administrator account
 
 1. On the home page, select **Sign in**, then **Create the first administrator**.
 2. Enter a name, an email address and a strong password of your choice. The email address is your sign-in name; no
-   email is sent during setup, so any address you will remember works for a local installation.
+   email is sent during setup, so any address you can remember is suitable for a local installation.
 3. Paste the setup token and select **Create and sign in**.
 
 Record the email address and password in a password manager: you need them for every later sign-in. Keep the setup
@@ -212,14 +213,14 @@ phone or passkey is unavailable. You can change these options later under **Sett
 1. **AI models** (sparkle icon), then **Add model**: choose a provider, paste its API key and save. The key is checked,
    stored encrypted and never shown again. To run models locally at no cost, use [Ollama](https://ollama.com/download).
 2. **Knowledge** (book icon), then **Add knowledge**: drop in files or folders. The sample files in
-   [`test-documents`](test-documents) are a good start. Items are ready when they show **Completed**.
+   [`test-documents`](test-documents) provide a convenient starting point. Items are ready when they show **Completed**.
 3. **Chat** (pencil icon): ask a question about what you uploaded. Select any numbered citation to open the exact
    passage.
 
 Inviting colleagues, access groups and plugins are covered in Part 2 of the [Setup Guide](docs/SETUP.md). On a shared
 server, set `KB_SETUP_RECOVERY=false` in `deploy/docker/.env` once setup is complete, then start KnowledgeBridge again.
 
-To try the interface without a server, run `npm ci` and `npm run dev` in `frontend`, then open http://localhost:5173.
+To preview the interface without the back end, run `npm ci` and `npm run dev` in `frontend`, then open http://localhost:5173.
 
 ## Why KnowledgeBridge
 
@@ -235,7 +236,7 @@ To try the interface without a server, run `npm ci` and `npm run dev` in `fronte
   models, with cost, speed and spending limits per group.
 - **Connected tools.** Confluence, Jira, GitHub, Google Drive, Microsoft 365, Slack, any REST API and MCP plugins.
 - **Enterprise security.** Two-factor sign-in, passkeys, single sign-on, encrypted secrets and a signed audit trail.
-- **Your servers, your data.** One command deploys the full system over HTTPS, on a laptop or a server.
+- **Self-hosted deployment.** One command deploys the complete system over HTTPS, on a workstation or a server.
 
 ## How it compares
 
@@ -253,8 +254,8 @@ To try the interface without a server, run `npm ci` and `npm run dev` in `fronte
 
 ### Ask a question
 
-Type a question the way you would ask a colleague. Answers stream in with numbered citations, and suggested questions
-help new users start.
+Ask questions in natural language. Answers stream in with numbered citations, and suggested questions help new users
+get started.
 
 <p align="center">
   <img src="docs/screenshots/guide/03-chat.png" width="100%" alt="The chat page">
@@ -340,10 +341,9 @@ dependency scans. Development mode (`.\start.ps1 -Dev` or `./start.sh --dev`) is
 
 ## Development history
 
-This repository is the final, polished release. The project was developed over the semester in the team's working
-repository, [mjones6875/knowledgebridge-capstone](https://github.com/mjones6875/knowledgebridge-capstone), where its
-full version-control history is kept: commits from September to December 2026, feature branches and reviewed pull
-requests.
+This repository contains the final release, version 1.0. Development took place in the team's working repository,
+[mjones6875/knowledgebridge-capstone](https://github.com/mjones6875/knowledgebridge-capstone), which retains the
+complete version-control history, including feature branches and reviewed pull requests.
 
 ## Team
 

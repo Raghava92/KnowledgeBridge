@@ -707,7 +707,7 @@ git push origin v1.0.0
 
 ## 32. Development process
 
-KnowledgeBridge was built in short, complete steps. Each step followed the same loop: research (official documentation, papers and similar products), a plan with acceptance checks, the smallest complete change, automated tests (unit, integration against a real PostgreSQL, browser and accessibility), a security and accessibility review, and documentation. An AI coding assistant helped with research, code and reviews, inside a harness that enforces coding rules, keeps secrets out of code and logs, and requires evidence for every finished step.
+KnowledgeBridge was built in short, complete steps. Each step followed the same loop: research (official documentation, papers and similar products), a plan with acceptance checks, the smallest complete change, automated tests (unit, integration against a real PostgreSQL, browser and accessibility), a security and accessibility review, and documentation. An AI coding assistant helped with research, code and reviews, with automated checks that enforce the coding rules, keep secrets out of code and logs, and require evidence for every finished step.
 
 ## 33. Glossary
 
