@@ -40,7 +40,7 @@
     "@hookform/resolvers": "^5.9.2",
     "@phosphor-icons/react": "2.1.10",
     "@tanstack/react-query": "^5.103.1",
-    "@tiptap/extension-highlight": "3.32.0",
+    "@tiptap/extension-highlight": "3.35.1",
     "@tiptap/extension-placeholder": "3.32.0",
     "@tiptap/extension-table": "3.32.0",
     "@tiptap/extension-task-item": "3.32.0",
