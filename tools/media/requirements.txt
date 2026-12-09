@@ -2,7 +2,7 @@
 # Install:  uv venv --python 3.12 tools/media/.venv
 #           uv pip install --python tools/media/.venv/Scripts/python.exe -r tools/media/requirements.txt
 # The backend uses tools/media/.venv automatically when it exists (MediaProperties), or KB_MEDIA_PYTHON.
-faster-whisper==1.1.1
+faster-whisper==1.2.1
 # faster-whisper 1.1.1 imports requests, which huggingface-hub 1.0 and later no longer bring in: stay on 0.x.
 huggingface-hub==0.36.2
 # huggingface-hub brings filelock in; 4.3 fixes the advisories pip-audit reports for 4.2.
