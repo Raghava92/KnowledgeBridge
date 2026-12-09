@@ -11,7 +11,7 @@ COPY docs/api docs/api
 RUN mvn -B -q -f backend/pom.xml package -DskipTests \
  && cp backend/target/knowledgebridge-backend-*.jar /src/knowledgebridge.jar
 
-FROM eclipse-temurin:21-jre-noble
+FROM eclipse-temurin:25-jre-noble
 # Recordings: ffmpeg decodes audio and video, and faster-whisper (in its own Python environment) transcribes on this
 # server, so audio never leaves it. The speech model downloads once on first use into the models volume.
 COPY tools/media/requirements.txt /tmp/media-requirements.txt
