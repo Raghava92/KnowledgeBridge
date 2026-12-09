@@ -2,7 +2,7 @@
 # health check to the backend. Build from the project root:
 #   docker build -f deploy/docker/web.Dockerfile -t knowledgebridge-web .
 
-FROM node:22-bookworm-slim AS build
+FROM node:26-bookworm-slim AS build
 WORKDIR /src/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci --no-audit --no-fund
