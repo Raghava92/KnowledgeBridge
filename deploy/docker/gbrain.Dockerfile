@@ -2,7 +2,7 @@
 # Build from the project root:  docker build -f deploy/docker/gbrain.Dockerfile -t knowledgebridge-gbrain .
 # The index is rebuildable: PostgreSQL holds every document, and Access > System > Re-index fills a new index.
 
-FROM oven/bun:1.4-debian
+FROM oven/bun:1.5-debian
 ARG GBRAIN_REF=v0.60.328.0
 
 RUN apt-get update \
