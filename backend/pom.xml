@@ -18,7 +18,7 @@
     <poi.version>5.5.1</poi.version>
     <commons-csv.version>1.14.1</commons-csv.version>
     <webauthn4j.version>0.31.11.RELEASE</webauthn4j.version>
-    <zxing.version>3.5.4</zxing.version>
+    <zxing.version>3.6.0</zxing.version>
   </properties>
   <dependencies>
     <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-webmvc</artifactId></dependency>
